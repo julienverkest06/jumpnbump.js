@@ -4,5 +4,13 @@
     "scale": 4,
     "levelBg": "level-bg.png",
     "levelMask": "level-mask.png",
-    "sprites": {}
+    "sprites": {
+        "numbers": {
+            "src": "numbers-hd.png",
+            "cols": 10,
+            "cellWidth": 64,
+            "cellHeight": 88,
+            "scale": 4
+        }
+    }
 }
