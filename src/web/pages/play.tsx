@@ -5,6 +5,9 @@ import { Layout } from '../layout';
 import { Level, LevelSelector } from '../components/level-selector';
 import { OptionalGameOptions } from 'engine';
 import { GameInfoOverlay } from '../components/game-info-overlay';
+import { GraphicsAndAudioPanel } from '../components/graphics-panel';
+import { TouchControls } from '../components/touch-controls';
+import { useI18n } from '../i18n';
 import { PageMeta, usePageMeta } from '../hooks/page-meta';
 import { lazy } from 'preact-iso';
 import { Controls } from '../components/controls';
@@ -124,7 +127,9 @@ function LevelPreview({ level }: { level: Level }) {
 const Game = lazy(() => import('../components/game'));
 
 export default function Play() {
+    const { t } = useI18n();
     const [isGameRunning, setIsGameRunning] = useState(false);
+    const [showTouchControls, setShowTouchControls] = useState(false);
     const [showLevelSelector, setShowLevelSelector] = useState(false);
     const [hasControlsError, setHasControlsError] = useState(false);
     const [gameOptions, setGameOptions] = useState<OptionalGameOptions>({
@@ -208,6 +213,7 @@ export default function Play() {
         return (
             <div className="h-screen w-screen bg-black">
                 <GameInfoOverlay />
+                {showTouchControls && <TouchControls />}
                 <Game
                     datFileName={selectedLevel.datFile}
                     gameOptions={gameOptions}
@@ -309,29 +315,29 @@ export default function Play() {
                 </Card>
             </div>
             <div className="flex flex-col w-full gap-2 pt-2 md:pt-0">
-                <Card title="Play">
+                <Card title={t.cardPlay}>
                     <button
                         className="w-full mt-2 mx-auto block bg-brainchild-tertiary hover:bg-brainchild-tertiary-hover border-1 border-black p-1 text-md md:text-sm font-bold uppercase cursor-pointer focus:outline-none focus:ring-2 focus:ring-brainchild-tertiary focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
                         onClick={() => setIsGameRunning(true)}
                         disabled={hasControlsError}
                     >
-                        Start Game
+                        {t.startGame}
                     </button>
                 </Card>
-                <Card title="Level">
+                <Card title={t.cardLevel}>
                     <div className="flex flex-col gap-1">
                         <LevelPreview level={selectedLevel} />
                         <button
                             onClick={() => setShowLevelSelector(true)}
                             className="w-full mt-2 mx-auto block bg-brainchild-tertiary hover:bg-brainchild-tertiary-hover border-1 border-black p-1 text-md md:text-sm font-bold uppercase cursor-pointer focus:outline-none focus:ring-2 focus:ring-brainchild-tertiary focus:ring-offset-2"
                         >
-                            Change Level
+                            {t.changeLevel}
                         </button>
                         <button
                             onClick={onRandomLevel}
                             className="w-full mt-2 mx-auto block bg-brainchild-tertiary hover:bg-brainchild-tertiary-hover border-1 border-black p-1 text-md md:text-sm font-bold uppercase cursor-pointer focus:outline-none focus:ring-2 focus:ring-brainchild-tertiary focus:ring-offset-2"
                         >
-                            Random Level
+                            {t.randomLevel}
                         </button>
                         <input
                             className="sr-only custom-level-upload-input"
@@ -344,11 +350,14 @@ export default function Play() {
                             title="Load a custom level from your computer. Jump 'n Bump levels usually have the .dat extension."
                             className="w-full mt-2 mx-auto block text-center bg-brainchild-tertiary hover:bg-brainchild-tertiary-hover border-1 border-black p-1 text-md md:text-sm font-bold uppercase cursor-pointer"
                         >
-                            Load Level File
+                            {t.loadLevelFile}
                         </label>
                     </div>
                 </Card>
-                <Card title="Options">
+                <Card title={t.cardGraphics}>
+                    <GraphicsAndAudioPanel />
+                </Card>
+                <Card title={t.cardOptions}>
                     <div className="flex flex-col gap-1">
                         <label className="flex items-center gap-2">
                             <input
@@ -359,7 +368,7 @@ export default function Play() {
                                     setGameOptions({ ...gameOptions, noflies: e.currentTarget.checked })
                                 }
                             />
-                            <span className="text-md md:text-sm">No Flies</span>
+                            <span className="text-md md:text-sm">{t.noFlies}</span>
                         </label>
                         <label className="flex items-center gap-2">
                             <input
@@ -370,7 +379,7 @@ export default function Play() {
                                     setGameOptions({ ...gameOptions, nogore: e.currentTarget.checked })
                                 }
                             />
-                            <span className="text-md md:text-sm">No Gore</span>
+                            <span className="text-md md:text-sm">{t.noGore}</span>
                         </label>
                         <label className="flex items-center gap-2">
                             <input
@@ -382,7 +391,7 @@ export default function Play() {
                                 }
                                 disabled={gameOptions.musicnosound}
                             />
-                            <span className="text-md md:text-sm">No Sound Effects</span>
+                            <span className="text-md md:text-sm">{t.noSoundEffects}</span>
                         </label>
                         <label className="flex items-center gap-2">
                             <input
@@ -397,7 +406,18 @@ export default function Play() {
                                     })
                                 }
                             />
-                            <span className="text-md md:text-sm">No Music and Sound</span>
+                            <span className="text-md md:text-sm">{t.noMusicAndSound}</span>
+                        </label>
+                        <label className="flex items-center gap-2">
+                            <input
+                                type="checkbox"
+                                className="w-4 h-4"
+                                checked={showTouchControls}
+                                onChange={(e: JSX.TargetedEvent<HTMLInputElement>) =>
+                                    setShowTouchControls(e.currentTarget.checked)
+                                }
+                            />
+                            <span className="text-md md:text-sm">{t.touchControls}</span>
                         </label>
                     </div>
                 </Card>

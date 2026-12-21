@@ -38,7 +38,7 @@ describe('Preact SSG compatibility (src/web/pages/)', () => {
 
         expect(about.html).toContain('Jump');
         expect(secrets.html).toContain('pogostick');
-        expect(play.html).toContain('Play');
+        expect(play.html).toContain('Graphismes WebGL2');
         expect(levels.html).toContain('Levels');
     });
 });

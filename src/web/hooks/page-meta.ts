@@ -1,5 +1,7 @@
 import { useEffect } from 'preact/hooks';
 
+import { SITE_URL } from '../site-config';
+
 export type PageMeta = {
     title: string;
     description: string;
@@ -40,7 +42,7 @@ export function usePageMeta(meta: PageMeta) {
         updateOrCreateMeta('description', meta.description);
         updateOrCreateMeta('keywords', meta.keywords.join(', '));
 
-        updateOrCreateMeta('og:image', meta.ogImage || 'https://jumpnbump.net/jump-og.jpg');
+        updateOrCreateMeta('og:image', meta.ogImage || `${SITE_URL}/jump-og.jpg`);
         updateOrCreateMeta('og:description', meta.ogDescription);
         updateOrCreateMeta('og:title', meta.ogTitle || meta.title);
         updateOrCreateMeta('og:type', meta.ogType || 'website');
@@ -49,7 +51,7 @@ export function usePageMeta(meta: PageMeta) {
         updateOrCreateMeta('twitter:card', 'summary_large_image');
         updateOrCreateMeta('twitter:title', meta.ogTitle || meta.title);
         updateOrCreateMeta('twitter:description', meta.ogDescription);
-        updateOrCreateMeta('twitter:image', meta.ogImage || 'https://jumpnbump.net/jump-og.jpg');
+        updateOrCreateMeta('twitter:image', meta.ogImage || `${SITE_URL}/jump-og.jpg`);
 
         if (meta.robots) {
             updateOrCreateMeta('robots', meta.robots);

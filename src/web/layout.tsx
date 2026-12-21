@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { ComponentChildren } from 'preact';
+import type { ComponentChildren } from 'preact';
+import { useI18n } from './i18n';
+import { REPO_URL } from './site-config';
 
 function ParallaxLogo() {
     const parallaxLayerRef = useRef<HTMLDivElement>(null);
@@ -44,6 +46,7 @@ export function Layout({
     banner?: ComponentChildren;
 }) {
     const [onlineCount, setOnlineCount] = useState(0);
+    const { locale, setLocale, t } = useI18n();
 
     useEffect(() => {
         setOnlineCount(Math.floor(Math.random() * 20));
@@ -59,7 +62,17 @@ export function Layout({
                     <header>
                         <ParallaxLogo />
                     </header>
-                    <div className="bg-brainchild-separator border-t-1 border-b-1 border-black w-full p-1 flex flex-row justify-end items-center text-sm md:text-xs">
+                    <div className="bg-brainchild-separator border-t-1 border-b-1 border-black w-full p-1 flex flex-row justify-between items-center text-sm md:text-xs">
+                        <div className="pl-3 flex items-center gap-1">
+                            <button
+                                type="button"
+                                onClick={() => setLocale(locale === 'fr' ? 'en' : 'fr')}
+                                className="px-1.5 py-0.5 border border-black bg-brainchild-primary hover:bg-brainchild-primary-hover font-bold cursor-pointer uppercase text-xs"
+                                aria-label="Switch language FR/EN"
+                            >
+                                {locale === 'fr' ? 'FR / EN' : 'EN / FR'}
+                            </button>
+                        </div>
                         <div className="pr-4">
                             <span className="font-bold">Members:</span> <span>4362.</span>
                             <span className="pl-1 font-bold">Online:</span> <span>{onlineCount}.</span>
@@ -79,31 +92,31 @@ export function Layout({
                                 <li>
                                     <a
                                         href="/"
-                                        className="bg-brainchild-primary hover:bg-brainchild-primary-hover border-1 text-black text-md md:text-sm text-center md:text-right font-bold px-3 py-1 md:px-2 md:py-0 flex-grow-0 w-auto md:w-25 cursor-pointer block"
+                                        className="bg-brainchild-primary hover:bg-brainchild-primary-hover border-1 text-black text-md md:text-sm text-center md:text-right font-bold px-3 py-1 md:px-2 md:py-0 flex-grow-0 w-auto md:w-25 cursor-pointer block uppercase"
                                     >
-                                        PLAY
+                                        {t.navPlay}
                                     </a>
                                 </li>
                                 <li>
                                     <a
                                         href="/levels"
-                                        className="bg-brainchild-primary hover:bg-brainchild-primary-hover border-1 text-black text-md md:text-sm text-center md:text-right font-bold px-3 py-1 md:px-2 md:py-0 flex-grow-0 w-auto md:w-25 cursor-pointer block"
+                                        className="bg-brainchild-primary hover:bg-brainchild-primary-hover border-1 text-black text-md md:text-sm text-center md:text-right font-bold px-3 py-1 md:px-2 md:py-0 flex-grow-0 w-auto md:w-25 cursor-pointer block uppercase"
                                     >
-                                        LEVELS
+                                        {t.navLevels}
                                     </a>
                                 </li>
                                 <li>
                                     <a
                                         href="/about"
-                                        className="bg-brainchild-primary hover:bg-brainchild-primary-hover border-1 text-black text-md md:text-sm text-center md:text-right font-bold px-3 py-1 md:px-2 md:py-0 flex-grow-0 w-auto md:w-25 cursor-pointer block"
+                                        className="bg-brainchild-primary hover:bg-brainchild-primary-hover border-1 text-black text-md md:text-sm text-center md:text-right font-bold px-3 py-1 md:px-2 md:py-0 flex-grow-0 w-auto md:w-25 cursor-pointer block uppercase"
                                     >
-                                        ABOUT
+                                        {t.navAbout}
                                     </a>
                                 </li>
                                 <li>
                                     <a
-                                        href="https://github.com/jamsinclair/jumpnbump.js"
-                                        className="bg-brainchild-primary hover:bg-brainchild-primary-hover border-1 text-black text-md md:text-sm text-center md:text-right font-bold px-3 py-1 md:px-2 md:py-0 flex-grow-0 w-auto md:w-25 cursor-pointer block"
+                                        href={REPO_URL}
+                                        className="bg-brainchild-primary hover:bg-brainchild-primary-hover border-1 text-black text-md md:text-sm text-center md:text-right font-bold px-3 py-1 md:px-2 md:py-0 flex-grow-0 w-auto md:w-25 cursor-pointer block uppercase"
                                     >
                                         SOURCE
                                     </a>
@@ -123,7 +136,11 @@ export function Layout({
                 </div>
                 <footer className="">
                     <p className="text-sm md:text-xs text-center">
-                        Website and JavaScript port by{' '}
+                        Jump 'n Bump JS —{' '}
+                        <a href={REPO_URL} className="underline">
+                            Fork modernisé (WebGL2 &amp; Bun)
+                        </a>{' '}
+                        · Portage original par{' '}
                         <a href="https://github.com/jamsinclair/jumpnbump.js" className="underline">
                             Jamie Sinclair
                         </a>

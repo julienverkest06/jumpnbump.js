@@ -1,5 +1,7 @@
 import { hydrate, lazy, prerender as ssr, LocationProvider, ErrorBoundary, Router, Route } from 'preact-iso';
-import { PageMeta } from './hooks/page-meta';
+import type { PageMeta } from './hooks/page-meta';
+import { I18nProvider } from './i18n';
+import { SITE_URL } from './site-config';
 
 import './app.css';
 
@@ -11,17 +13,19 @@ const NotFound = () => <div>404 - Not Found</div>;
 
 function App() {
     return (
-        <LocationProvider>
-            <ErrorBoundary>
-                <Router>
-                    <Route path="/" component={Play} />
-                    <Route path="/levels/:page?" component={Levels} />
-                    <Route path="/about" component={About} />
-                    <Route path="/secrets" component={Secrets} />
-                    <Route default component={NotFound} />
-                </Router>
-            </ErrorBoundary>
-        </LocationProvider>
+        <I18nProvider>
+            <LocationProvider>
+                <ErrorBoundary>
+                    <Router>
+                        <Route path="/" component={Play} />
+                        <Route path="/levels/:page?" component={Levels} />
+                        <Route path="/about" component={About} />
+                        <Route path="/secrets" component={Secrets} />
+                        <Route default component={NotFound} />
+                    </Router>
+                </ErrorBoundary>
+            </LocationProvider>
+        </I18nProvider>
     );
 }
 
@@ -30,9 +34,16 @@ if (typeof window !== 'undefined') {
     if (appElement) {
         hydrate(<App />, appElement);
     }
+
+    if ('serviceWorker' in navigator && import.meta.env.PROD) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+    }
 }
 
 function getHeadElements(meta: Partial<PageMeta>) {
+    const defaultOgImage = `${SITE_URL}/jump-og.jpg`;
     return [
         { type: 'meta', props: { name: 'description', content: meta.description } },
         { type: 'meta', props: { name: 'keywords', content: meta.keywords?.join(', ') } },
@@ -42,7 +53,7 @@ function getHeadElements(meta: Partial<PageMeta>) {
         { type: 'meta', props: { property: 'og:description', content: meta.ogDescription } },
         { type: 'meta', props: { property: 'og:type', content: meta.ogType || 'website' } },
         { type: 'meta', props: { property: 'og:url', content: meta.ogUrl } },
-        { type: 'meta', props: { property: 'og:image', content: meta.ogImage || 'https://jumpnbump.net/jump-og.jpg' } },
+        { type: 'meta', props: { property: 'og:image', content: meta.ogImage || defaultOgImage } },
 
         // Twitter Card tags
         { type: 'meta', props: { name: 'twitter:card', content: 'summary_large_image' } },
@@ -50,7 +61,7 @@ function getHeadElements(meta: Partial<PageMeta>) {
         { type: 'meta', props: { name: 'twitter:description', content: meta.ogDescription } },
         {
             type: 'meta',
-            props: { name: 'twitter:image', content: meta.ogImage || 'https://jumpnbump.net/jump-og.jpg' },
+            props: { name: 'twitter:image', content: meta.ogImage || defaultOgImage },
         },
 
         // Canonical URL
