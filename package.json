@@ -9,10 +9,11 @@
         "build": "bunx --bun vite build",
         "preview": "bunx --bun vite preview",
         "typecheck": "bunx tsc --noEmit",
-        "lint": "bunx oxlint --deny-warnings src tests vite.config.ts",
+        "lint": "bunx oxlint --deny-warnings src tests scripts vite.config.ts",
         "format": "bunx oxfmt --write .",
         "format:check": "bunx oxfmt --check .",
         "test": "bun test",
+        "verify:levels": "bun run scripts/verify-levels.ts",
         "check": "bun run lint && bun run format:check && bun run typecheck && bun test"
     },
     "keywords": [],

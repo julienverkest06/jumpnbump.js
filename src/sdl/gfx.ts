@@ -2,6 +2,7 @@ import { assert } from '../c';
 import { get_gob, type Gob } from '../assets';
 import { PALETTE_256_SIZE, SCREEN_HEIGHT, SCREEN_WIDTH } from '../constants';
 import { PalettedRenderer } from './paletted-renderer';
+import { createGameRenderer } from './webgl-renderer';
 import {
     DEFAULT_VISUAL_OPTIONS,
     type GameRenderer,
@@ -58,10 +59,7 @@ export function gfx_init(canvas: HTMLCanvasElement) {
     if (rendererFactory) {
         renderer = rendererFactory(canvas, currentVisualOptions);
     } else {
-        const fallback = new PalettedRenderer(SCREEN_WIDTH, SCREEN_HEIGHT);
-        fallback.init(canvas);
-        fallback.setVisualOptions(currentVisualOptions);
-        renderer = fallback;
+        renderer = createGameRenderer(canvas, currentVisualOptions);
     }
 }
 

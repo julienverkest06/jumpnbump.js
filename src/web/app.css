@@ -68,13 +68,11 @@
     height: 100%;
     max-width: calc(100vh * 400 / 256);
     max-height: calc(100vw * 256 / 400);
+}
 
-    image-rendering: optimizeSpeed;
+.game-canvas-retro {
     image-rendering: -moz-crisp-edges;
-    image-rendering: -webkit-optimize-contrast;
-    image-rendering: -o-crisp-edges;
     image-rendering: pixelated;
-    -ms-interpolation-mode: nearest-neighbor;
 }
 
 .game-canvas-loading {

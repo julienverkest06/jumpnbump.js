@@ -1,6 +1,8 @@
 import { KEY } from '../constants';
 import { poll_events, get_mouse_buttons } from './events';
-import { toggle_fullscreen } from './gfx';
+import { gfx_get_visual_options, gfx_set_visual_options, toggle_fullscreen } from './gfx';
+import { dj_toggle_mute } from './sound';
+import type { VisualProfile } from './renderer-interface';
 import ctx from '../context';
 
 let lastTick = 0;
@@ -85,6 +87,35 @@ export function intr_sysupdate(): number {
                     case KEY.F:
                         if (event.key === 'F' && event.type === 'keydown') {
                             toggle_fullscreen();
+                        } else {
+                            if (event.type === 'keyup') {
+                                add_last_key(event.key);
+                            }
+                            addkey(event.scancode, event.type === 'keydown');
+                        }
+                        break;
+                    case KEY.G:
+                        // Shift+G ('G') cycles WebGL2 visual profile; lowercase 'g' must flow through for 'pogostick'!
+                        if (event.key === 'G' && event.type === 'keydown') {
+                            const order: VisualProfile[] = ['modern-hd', 'retro-pixel', 'crt'];
+                            const cur = gfx_get_visual_options().profile;
+                            const next = order[(order.indexOf(cur) + 1) % order.length];
+                            gfx_set_visual_options({ profile: next });
+                            if (typeof window !== 'undefined') {
+                                window.dispatchEvent(
+                                    new CustomEvent('jnb:visual-options-changed', { detail: { profile: next } })
+                                );
+                            }
+                        } else {
+                            if (event.type === 'keyup') {
+                                add_last_key(event.key);
+                            }
+                            addkey(event.scancode, event.type === 'keydown');
+                        }
+                        break;
+                    case KEY.M:
+                        if (event.key === 'M' && event.type === 'keydown') {
+                            dj_toggle_mute();
                         } else {
                             if (event.type === 'keyup') {
                                 add_last_key(event.key);

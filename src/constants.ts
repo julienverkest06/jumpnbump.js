@@ -42,6 +42,8 @@ export enum KEY {
     FOUR = 'Digit4',
     F10 = 'F10',
     F = 'KeyF',
+    G = 'KeyG',
+    M = 'KeyM',
 }
 
 export const DEFAULT_CONTROLS: GameInputDevice[] = [
