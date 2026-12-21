@@ -79,7 +79,7 @@ export async function prerender() {
         links,
         head: {
             title: globalThis.title,
-            elements: getHeadElements(globalThis._meta || {}),
+            elements: getHeadElements(globalThis.pageMeta || {}),
         },
     };
 }

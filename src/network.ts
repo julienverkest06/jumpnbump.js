@@ -172,7 +172,7 @@ export function tellServerPlayerMoved(player_id: number, movement_type: MOVEMENT
     }
 }
 
-export function serverSendAlive(player_id: number) {}
+export function serverSendAlive(_player_id: number) {}
 
 export function serverTellEveryoneGoodbye() {}
 
@@ -186,6 +186,6 @@ export function update_players_from_server(): boolean {
 
 export function tellServerNewPosition() {}
 
-function sendPacketToAll(pkt: NetPacket) {}
+function sendPacketToAll(_pkt: NetPacket) {}
 
-function sendPacketToSock(sock: any, pkt: NetPacket) {}
+function sendPacketToSock(_sock: unknown, _pkt: NetPacket) {}

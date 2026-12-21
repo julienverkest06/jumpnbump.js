@@ -31,7 +31,7 @@ export function pob_hs_y(image: number, gob: Gob) {
     return gob.hs_y[image];
 }
 
-export function get_pixel(page: number, x: number, y: number): number {
+export function get_pixel(_page: number, _x: number, _y: number): number {
     return 0;
 }
 
@@ -45,7 +45,15 @@ export function set_pixel(page: number, x: number, y: number, color: number) {
     return;
 }
 
-export function put_pob(page: number, x: number, y: number, image: number, gob: Gob, use_mask: number, mask_pic: any) {
+export function put_pob(
+    _page: number,
+    x: number,
+    y: number,
+    image: number,
+    gob: Gob,
+    _use_mask: number,
+    _mask_pic: any
+) {
     // assert(drawing_enable == 1);
     assert(gob);
     assert(image >= 0);
@@ -70,7 +78,7 @@ export function register_background(pixels: Uint8ClampedArray, pal: Uint8Clamped
     renderer.registerBackground(pixels);
 }
 
-export function register_mask(pixels: Uint8ClampedArray, pal: Uint8ClampedArray) {
+export function register_mask(pixels: Uint8ClampedArray, _pal: Uint8ClampedArray) {
     renderer.registerMask(pixels);
 }
 

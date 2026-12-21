@@ -1,18 +1,6 @@
 import { object_anims, player_anims } from './animation';
 import { cheats, check_cheats, reset_cheats } from './cheats';
-import {
-    BAN,
-    JNB_MAX_PLAYERS,
-    KEY,
-    MOD,
-    NUM,
-    OBJ,
-    OBJ_ANIM,
-    SCREEN_HEIGHT,
-    SCREEN_WIDTH,
-    SFX,
-    SFX_FREQ,
-} from './constants';
+import { BAN, JNB_MAX_PLAYERS, KEY, MOD, NUM, OBJ, OBJ_ANIM, SFX, SFX_FREQ } from './constants';
 import {
     dj_deinit,
     dj_init,
@@ -241,8 +229,6 @@ async function game_loop() {
             dj_mix();
 
             if (update_count == 1) {
-                let c2;
-
                 for (let i = 0, c2 = 0; i < JNB_MAX_PLAYERS; i++) {
                     if (player[i].enabled) {
                         if (!main_info.page_info.pobs[c2]) {
@@ -360,7 +346,7 @@ async function menu_loop() {
         ctx.ai[c1] = 0;
     }
 
-    while (1) {
+    while (ctx.state !== 'stopped') {
         const rabbit_gobs = get_gob('rabbit');
 
         if (!is_net) {
@@ -550,7 +536,7 @@ export async function main(canvas: HTMLCanvasElement, options: MainOptions): Pro
         ctx.controls = options.controls;
     }
 
-    flies_enabled = options.noflies ? false : true;
+    flies_enabled = !options.noflies;
 
     if ((await init_program(canvas, options.dat, pal)) != 0) {
         deinit_program();
@@ -1206,8 +1192,8 @@ function position_player(player_num: number) {
     let c1;
     let s1, s2;
 
-    while (1) {
-        while (1) {
+    for (let outerAttempt = 0; outerAttempt < 2048; outerAttempt++) {
+        for (let innerAttempt = 0; innerAttempt < 2048; innerAttempt++) {
             s1 = rnd(22);
             s2 = rnd(16);
             if (
@@ -1631,18 +1617,18 @@ function update_objects() {
     }
 }
 
-async function init_level(level: number, pal: Uint8ClampedArray): Promise<number> {
+async function init_level(level: number, levelPal: Uint8ClampedArray): Promise<number> {
     const player = ctx.player;
     const objects = ctx.objects;
     let c1, c2;
     let s1, s2;
 
-    let background_pic = read_pcx('level.pcx', pal);
+    let background_pic = read_pcx('level.pcx', levelPal);
     let mask_pic = read_pcx('mask.pcx', null);
     const number_gobs = get_gob('numbers');
 
-    register_background(background_pic, pal);
-    register_mask(mask_pic, pal);
+    register_background(background_pic, levelPal);
+    register_mask(mask_pic, levelPal);
 
     for (c1 = 0; c1 < JNB_MAX_PLAYERS; c1++) {
         if (player[c1].enabled) {
@@ -1664,68 +1650,22 @@ async function init_level(level: number, pal: Uint8ClampedArray): Promise<number
         }
     }
 
-    while (1) {
-        s1 = rnd(22);
-        s2 = rnd(16);
-        if (GET_BAN_MAP_TILE(s2, s1) == BAN.VOID) {
-            add_object(
-                OBJ.YEL_BUTFLY,
-                (s1 << 4) + 8,
-                (s2 << 4) + 8,
-                (rnd(65535) - 32768) * 2,
-                (rnd(65535) - 32768) * 2,
-                0,
-                0
-            );
-            break;
-        }
-    }
-    while (1) {
-        s1 = rnd(22);
-        s2 = rnd(16);
-        if (GET_BAN_MAP_TILE(s2, s1) == BAN.VOID) {
-            add_object(
-                OBJ.YEL_BUTFLY,
-                (s1 << 4) + 8,
-                (s2 << 4) + 8,
-                (rnd(65535) - 32768) * 2,
-                (rnd(65535) - 32768) * 2,
-                0,
-                0
-            );
-            break;
-        }
-    }
-    while (1) {
-        s1 = rnd(22);
-        s2 = rnd(16);
-        if (GET_BAN_MAP_TILE(s2, s1) == BAN.VOID) {
-            add_object(
-                OBJ.PINK_BUTFLY,
-                (s1 << 4) + 8,
-                (s2 << 4) + 8,
-                (rnd(65535) - 32768) * 2,
-                (rnd(65535) - 32768) * 2,
-                0,
-                0
-            );
-            break;
-        }
-    }
-    while (1) {
-        s1 = rnd(22);
-        s2 = rnd(16);
-        if (GET_BAN_MAP_TILE(s2, s1) == BAN.VOID) {
-            add_object(
-                OBJ.PINK_BUTFLY,
-                (s1 << 4) + 8,
-                (s2 << 4) + 8,
-                (rnd(65535) - 32768) * 2,
-                (rnd(65535) - 32768) * 2,
-                0,
-                0
-            );
-            break;
+    for (const butterflyType of [OBJ.YEL_BUTFLY, OBJ.YEL_BUTFLY, OBJ.PINK_BUTFLY, OBJ.PINK_BUTFLY]) {
+        for (let attempt = 0; attempt < 2048; attempt++) {
+            s1 = rnd(22);
+            s2 = rnd(16);
+            if (GET_BAN_MAP_TILE(s2, s1) == BAN.VOID) {
+                add_object(
+                    butterflyType,
+                    (s1 << 4) + 8,
+                    (s2 << 4) + 8,
+                    (rnd(65535) - 32768) * 2,
+                    (rnd(65535) - 32768) * 2,
+                    0,
+                    0
+                );
+                break;
+            }
         }
     }
 
@@ -1737,7 +1677,7 @@ function deinit_level() {
     dj_stop_mod();
 }
 
-function init_program(canvas: HTMLCanvasElement, datafile: ArrayBuffer, pal: Uint8ClampedArray) {
+function init_program(canvas: HTMLCanvasElement, datafile: ArrayBuffer, programPal: Uint8ClampedArray) {
     const player = ctx.player;
     const main_info = ctx.info;
     let c1 = 0;
@@ -1756,7 +1696,7 @@ function init_program(canvas: HTMLCanvasElement, datafile: ArrayBuffer, pal: Uin
     }
 
     preread_datafile(datafile);
-    read_pcx('menu.pcx', pal);
+    read_pcx('menu.pcx', programPal);
 
     // Load Gobs
     register_gob(read_gob('rabbit.gob'));

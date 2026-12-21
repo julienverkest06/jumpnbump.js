@@ -23,7 +23,7 @@ function read_dat_index(): Record<string, FileRef> {
     const num_files_contained = read_four_byte_int(ptr);
     ptr += 4;
 
-    for (var file_number = 0; file_number < num_files_contained; file_number++) {
+    for (let file_number = 0; file_number < num_files_contained; file_number++) {
         const file_name = String.fromCharCode
             .apply(null, datafile_buffer.subarray(ptr, ptr + 12))
             .replace(/[^\x20-\xFF]/g, '');
@@ -80,9 +80,9 @@ export function read_pcx(filename, pal) {
     while (ofs < buf_len) {
         let a = datafile_buffer[handle++];
         if ((a & 0xc0) == 0xc0) {
-            var b = datafile_buffer[handle++];
+            const b = datafile_buffer[handle++];
             a &= 0x3f;
-            for (var c1 = 0; c1 < a && ofs < buf_len; c1++) colormap[ofs++] = b;
+            for (let runIdx = 0; runIdx < a && ofs < buf_len; runIdx++) colormap[ofs++] = b;
         } else {
             colormap[ofs++] = a;
         }
@@ -139,14 +139,11 @@ export function read_gob(filename: string): Gob {
 export function read_level() {
     let handle = dat_open('levelmap.txt');
     let fileEndIndex = dat_filelen('levelmap.txt') + handle;
-    const new_map: number[][] = new Array(17);
+    const new_map: number[][] = Array.from({ length: 17 }, () => Array.from({ length: 22 }, () => 1));
 
     for (let c1 = 0; c1 < 16; c1++) {
         for (let c2 = 0; c2 < 22; c2++) {
             let chr: number = 1;
-            if (!new_map[c1]) {
-                new_map[c1] = new Array(22);
-            }
 
             while (handle < fileEndIndex) {
                 chr = datafile_buffer[handle++] - '0'.charCodeAt(0);

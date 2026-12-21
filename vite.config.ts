@@ -1,10 +1,10 @@
 import { defineConfig } from 'vite';
-import preact from '@preact/preset-vite';
+import { preact } from '@preact/preset-vite';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
     build: {
-        target: 'es2018',
+        target: 'es2022',
     },
     plugins: [
         preact({

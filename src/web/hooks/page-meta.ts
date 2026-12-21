@@ -31,7 +31,7 @@ function updateOrCreateMeta(attribute: string, value: string) {
 export function usePageMeta(meta: PageMeta) {
     if (typeof window === 'undefined') {
         globalThis.title = meta.title;
-        globalThis._meta = meta;
+        globalThis.pageMeta = meta;
     }
 
     useEffect(() => {

@@ -51,8 +51,13 @@ const levelsPageMeta: PageMeta = {
     },
 };
 
-export default function levels() {
-    const levels = levelData;
+const matchesNameOrAuthor = (level: { name: string; author: string }, queryStr: string) => {
+    const normalized = queryStr.toLowerCase().trim();
+    return level.name.toLowerCase().includes(normalized) || level.author.toLowerCase().includes(normalized);
+};
+
+export default function Levels() {
+    const allLevels = levelData;
     const levelsPerPage = 10;
     const { route } = useLocation();
     const {
@@ -61,7 +66,7 @@ export default function levels() {
     } = useRoute();
     const searchQuery = query.search || '';
     const [currentPage, setCurrentPage] = useState(page ? parseInt(page) : 1);
-    const [filteredLevels, setFilteredLevels] = useState(levels);
+    const [filteredLevels, setFilteredLevels] = useState(allLevels);
     const [levelsToShow, setLevelsToShow] = useState(filteredLevels);
     const [numberOfPages, setNumberOfPages] = useState(Math.ceil(filteredLevels.length / levelsPerPage));
 
@@ -71,17 +76,10 @@ export default function levels() {
             : levelsPageMeta.title;
 
     const onPageSelect = (e: any) => {
-        const page = Number(e.target.value);
-        if (Number.isInteger(page) && page > 0 && page <= numberOfPages) {
-            route(`/levels/${page}`);
+        const selectedPage = Number(e.target.value);
+        if (Number.isInteger(selectedPage) && selectedPage > 0 && selectedPage <= numberOfPages) {
+            route(`/levels/${selectedPage}`);
         }
-    };
-
-    const matchesNameOrAuthor = (level: { name: string; author: string }, searchQuery: string) => {
-        return (
-            level.name.toLowerCase().includes(searchQuery.toLowerCase().trim()) ||
-            level.author.toLowerCase().includes(searchQuery.toLowerCase().trim())
-        );
     };
 
     usePageMeta({
@@ -94,7 +92,7 @@ export default function levels() {
         // Parse page number
         let pageNumber = page ? Math.abs(parseInt(page)) : 1;
         pageNumber = Number.isInteger(pageNumber) ? pageNumber : 1;
-        let _filteredLevels = levels;
+        let nextFilteredLevels = allLevels;
 
         // Handle invalid page numbers
         if (pageNumber < 1) {
@@ -104,25 +102,25 @@ export default function levels() {
 
         // Filter levels based on search
         if (searchQuery.length > 2) {
-            _filteredLevels = levels.filter((level) => matchesNameOrAuthor(level, searchQuery));
-        } else if (filteredLevels.length !== levels.length) {
-            _filteredLevels = levels;
+            nextFilteredLevels = allLevels.filter((level) => matchesNameOrAuthor(level, searchQuery));
+        } else if (filteredLevels.length !== allLevels.length) {
+            nextFilteredLevels = allLevels;
         }
 
         // Calculate number of pages
-        const _numberOfPages = Math.ceil(_filteredLevels.length / levelsPerPage) || 1;
+        const nextNumberOfPages = Math.ceil(nextFilteredLevels.length / levelsPerPage) || 1;
 
         // Handle page number exceeding available pages
-        if (pageNumber > _numberOfPages) {
-            route(`/levels/${_numberOfPages}${searchQuery ? `?search=${searchQuery}` : ''}`, true);
+        if (pageNumber > nextNumberOfPages) {
+            route(`/levels/${nextNumberOfPages}${searchQuery ? `?search=${searchQuery}` : ''}`, true);
             return;
         }
 
         // Update state
         setCurrentPage(pageNumber);
-        setFilteredLevels(_filteredLevels);
-        setLevelsToShow(_filteredLevels.slice((pageNumber - 1) * levelsPerPage, pageNumber * levelsPerPage));
-        setNumberOfPages(_numberOfPages);
+        setFilteredLevels(nextFilteredLevels);
+        setLevelsToShow(nextFilteredLevels.slice((pageNumber - 1) * levelsPerPage, pageNumber * levelsPerPage));
+        setNumberOfPages(nextNumberOfPages);
     }, [page, searchQuery]);
 
     const onSearchQueryInput = (e: any) => {
@@ -155,8 +153,11 @@ export default function levels() {
                         />
                     </div>
                     <div>
-                        <label className="text-sm md:text-xs font-bold mr-1">Show:</label>
+                        <label htmlFor="levels-page-select" className="text-sm md:text-xs font-bold mr-1">
+                            Show:
+                        </label>
                         <select
+                            id="levels-page-select"
                             className="text-sm md:text-xs border-2 border-inset min-w-30 p-1 md:py-0 mt-2 md:mt-0"
                             onChange={onPageSelect}
                             value={currentPage}

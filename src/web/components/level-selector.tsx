@@ -23,7 +23,7 @@ export function LevelSelector({
     selectedLevel: Level;
     setSelectedLevel: (level: Level) => void;
 }) {
-    const modalRef = useRef<HTMLDivElement>(null);
+    const modalRef = useRef<HTMLDialogElement>(null);
     const previousFocusRef = useRef<HTMLElement | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [filteredLevels, setFilteredLevels] = useState(levels);
@@ -117,10 +117,10 @@ export function LevelSelector({
 
     return (
         <div className="fixed inset-0 w-full h-full bg-black/50 z-[1000] flex items-center justify-center overflow-y-auto">
-            <div
+            <dialog
+                open
                 ref={modalRef}
-                className="bg-white border-2 border-black rounded-3xl max-h-[90vh] max-w-[90vw] w-[800px] relative overflow-hidden"
-                role="dialog"
+                className="bg-white border-2 border-black rounded-3xl max-h-[90vh] max-w-[90vw] w-[800px] relative overflow-hidden p-0 m-0"
                 aria-modal="true"
                 aria-labelledby="level-selector-title"
             >
@@ -181,7 +181,7 @@ export function LevelSelector({
                         {filteredLevels.length === 0 && <li>No levels found</li>}
                     </ul>
                 </div>
-            </div>
+            </dialog>
         </div>
     );
 }

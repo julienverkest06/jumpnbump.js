@@ -54,7 +54,7 @@ const getKnownGamepadDefaults = (gamepadId: string): string[] | null => {
 };
 
 const getFriendlyGamepadName = (gamepad: Gamepad) => {
-    const id = gamepad.id.replace(/^[\da-zA-Z]+\-[\da-zA-Z]+\-/, '');
+    const id = gamepad.id.replace(/^[\da-zA-Z]+-[\da-zA-Z]+-/, '');
     return `${id} (${gamepad.index + 1})`;
 };
 
@@ -175,7 +175,7 @@ export function Controls({
     return (
         <>
             <ul className="list-none flex flex-col gap-2 pt-3">
-                {PLAYERS.map((player, index) => (
+                {PLAYERS.map((player) => (
                     <li key={player} className="flex flex-row gap-2">
                         <label
                             className="inline-block max-w-6 w-full text-sm md:text-xs font-bold mr-2"

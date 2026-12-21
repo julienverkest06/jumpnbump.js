@@ -43,22 +43,25 @@ Les touches de déplacement sont **indépendantes de la disposition clavier** (e
 
 ## Installation & développement
 
-Prérequis actuels : **Node.js 22/24** (`.nvmrc` = `24`, CI = `22` ; migration vers **Bun** planifiée en Phase 1).
+Prérequis : **Bun 1.3+**.
 
 ```bash
 git clone https://github.com/julienverkest06/jumpnbump.js.git jumpnbump
 cd jumpnbump
-npm ci
-npm run dev
+bun install
+bun run dev
 ```
 
 Autres commandes disponibles :
 
 ```bash
-npm run test     # Vérification TypeScript (tsc)
-npm run lint     # Vérification du formatage (Prettier)
-npm run build    # Build de production + pré-rendu SSG (30 pages)
-npm run preview  # Prévisualisation du build local
+bun run lint         # Analyse statique (Oxlint)
+bun run format:check # Vérification du formatage (Oxfmt)
+bun run typecheck    # Vérification TypeScript (tsc --noEmit)
+bun run check        # Lint + formatage + typecheck
+bun test             # Suite de tests unitaires (Bun)
+bun run build        # Build de production + pré-rendu SSG (30 pages)
+bun run preview      # Prévisualisation du build local
 ```
 
 ---

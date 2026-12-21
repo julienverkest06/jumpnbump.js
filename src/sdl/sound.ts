@@ -78,7 +78,7 @@ export function dj_set_sfx_settings(sfx_num: number, settings: SoundConfig) {
     soundSettings[sfx_num] = settings;
 }
 
-export function dj_set_nosound(enable: number) {
+export function dj_set_nosound(_enable: number) {
     return;
 }
 
@@ -138,7 +138,7 @@ export function dj_set_mod_volume(volume: number) {
     track.setVolume(volume / MAX_VOLUME);
 }
 
-export function dj_set_sfx_volume(volume: number) {}
+export function dj_set_sfx_volume(_volume: number) {}
 
 export function dj_mix() {}
 

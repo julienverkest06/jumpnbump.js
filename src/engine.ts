@@ -12,8 +12,8 @@ export class Engine {
     canvas: HTMLCanvasElement;
     options: MainOptions;
     renderer: PalettedRenderer;
-    _onExit: (exitCode: number) => void = () => {};
-    _onStateChange: (state: GameState) => void = () => {};
+    private exitCallback: (exitCode: number) => void = () => {};
+    private stateChangeCallback: (state: GameState) => void = () => {};
     constructor(canvas: HTMLCanvasElement) {
         this.canvas = canvas;
         canvas.width = SCREEN_WIDTH;
@@ -27,7 +27,7 @@ export class Engine {
 
     async run() {
         this.changeState('running');
-        return main(this.canvas, this.options).then((num) => this._onExit(num));
+        return main(this.canvas, this.options).then((num) => this.exitCallback(num));
     }
 
     togglePause() {
@@ -53,14 +53,14 @@ export class Engine {
 
     changeState(state: GameState) {
         ctx.state = state;
-        this._onStateChange(state);
+        this.stateChangeCallback(state);
     }
 
     onStateChange(callback: (state: GameState) => void) {
-        this._onStateChange = callback;
+        this.stateChangeCallback = callback;
     }
 
     onExit(callback: (exitCode: number) => void) {
-        this._onExit = callback;
+        this.exitCallback = callback;
     }
 }

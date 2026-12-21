@@ -7,13 +7,11 @@ Merci de contribuer à ce fork modernisé de **Jump 'n Bump** ! Ce guide expliqu
 ## 1. Prérequis
 
 - **Git**
-- **Node.js 22/24** (`.nvmrc` indique Node 24, la CI actuelle utilise Node 22) et/ou **Bun 1.3+** (cible de la Phase 1 de modernisation)
+- **Bun 1.3+**
 
 ---
 
 ## 2. Installation et commandes utiles
-
-### État actuel (avant exécution de la Phase 1 Bun)
 
 ```bash
 # Cloner le dépôt
@@ -21,36 +19,32 @@ git clone https://github.com/julienverkest06/jumpnbump.js.git jumpnbump
 cd jumpnbump
 
 # Installer les dépendances
-npm ci
+bun install
 
 # Lancer le serveur de développement Vite
-npm run dev
+bun run dev
 
-# Vérifier les types TypeScript
-npm run test
+# Analyse statique (Oxlint)
+bun run lint
 
-# Vérifier le formatage (Prettier)
-npm run lint
+# Vérifier / appliquer le formatage (Oxfmt)
+bun run format:check
+bun run format
+
+# Vérifier les types TypeScript (tsc --noEmit)
+bun run typecheck
+
+# Suite complète (lint + format + typecheck)
+bun run check
+
+# Lancer les tests unitaires (Bun)
+bun test
 
 # Construire la version de production (avec pré-rendu SSG)
-npm run build
+bun run build
 
 # Prévisualiser le build de production
-npm run preview
-```
-
-### Commandes cibles (après la Phase 1 — Bun + Oxlint)
-
-Une fois la Phase 1 de `docs/PLAN-MODERNISATION.md` appliquée :
-
-```bash
-bun install
-bun run dev
-bun run lint        # Oxlint
-bun run format:check
-bun run typecheck   # tsc --noEmit (mode strict)
-bun test            # Tests unitaires Bun
-bun run build       # Build production + SSG
+bun run preview
 ```
 
 ---

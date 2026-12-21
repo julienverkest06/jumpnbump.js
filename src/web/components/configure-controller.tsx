@@ -9,6 +9,22 @@ type ConfigureControllerProps = {
     onCancel: () => void;
 };
 
+const getFriendlyButtonName = (mapping: string) => {
+    if (!mapping) return 'Not set';
+
+    if (mapping.startsWith('button_')) {
+        const buttonIndex = parseInt(mapping.replace('button_', ''), 10);
+        return `Button ${buttonIndex}`;
+    }
+
+    if (mapping.startsWith('axis_')) {
+        const [, axisIndex, direction] = mapping.split('_');
+        return `Axis ${axisIndex} ${direction === 'pos' ? '(Positive)' : '(Negative)'}`;
+    }
+
+    return mapping;
+};
+
 export function ConfigureController({ gamepad, onComplete, onCancel }: ConfigureControllerProps) {
     const [phase, setPhase] = useState<ConfigPhase>('left');
     const [mappings, setMappings] = useState<string[]>(['', '', '']);
@@ -165,22 +181,6 @@ export function ConfigureController({ gamepad, onComplete, onCancel }: Configure
     const handleReset = () => {
         setMappings(['', '', '']);
         setPhase('left');
-    };
-
-    const getFriendlyButtonName = (mapping: string) => {
-        if (!mapping) return 'Not set';
-
-        if (mapping.startsWith('button_')) {
-            const buttonIndex = parseInt(mapping.replace('button_', ''), 10);
-            return `Button ${buttonIndex}`;
-        }
-
-        if (mapping.startsWith('axis_')) {
-            const [_, axisIndex, direction] = mapping.split('_');
-            return `Axis ${axisIndex} ${direction === 'pos' ? '(Positive)' : '(Negative)'}`;
-        }
-
-        return mapping;
     };
 
     return (

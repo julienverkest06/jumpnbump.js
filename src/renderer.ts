@@ -89,7 +89,7 @@ export function add_object(
                     image: object_anims[resolved_anim].frame[resolved_frame].image,
                 };
                 objects[c1] = newObject;
-            } catch (err) {
+            } catch {
                 console.warn('ERROR with add_object:', type, x, y, x_add, y_add, anim, frame);
             }
             return c1;
@@ -174,7 +174,7 @@ export function redraw_flies_background(page: number) {
     }
 }
 
-export function draw_leftovers(page: number) {
+export function draw_leftovers(_page: number) {
     for (let c1 = leftovers.page.num_pobs - 1; c1 >= 0; c1--)
         put_pob(
             0,
@@ -286,7 +286,7 @@ export function position_flies() {
     const s2 = rnd(150) + 50;
 
     for (let c1 = 0; c1 < NUM.FLIES; c1++) {
-        while (1) {
+        for (let attempt = 0; attempt < 2048; attempt++) {
             flies[c1].x = s1 + rnd(101) - 50;
             flies[c1].y = s2 + rnd(101) - 50;
             if (GET_BAN_MAP_XY(flies[c1].x, flies[c1].y) == BAN.VOID) break;

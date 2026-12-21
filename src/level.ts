@@ -31,7 +31,7 @@ export function GET_BAN_MAP_XY(x: number, y: number) {
     try {
         return ban_map[y >> LEVEL_SCALE_FACTOR][x >> LEVEL_SCALE_FACTOR];
     } catch (e) {
-        throw new Error('GET_BAN_MAP_XY failed: ' + x + ',' + y);
+        throw new Error('GET_BAN_MAP_XY failed: ' + x + ',' + y, { cause: e });
     }
 }
 

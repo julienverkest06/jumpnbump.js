@@ -66,14 +66,14 @@ export enum SFX {
     FLY = 5,
 }
 
-export enum SFX_FREQ {
-    JUMP = 15000,
-    LAND = 15000,
-    DEATH = 20000,
-    SPRING = 15000,
-    SPLASH = 12000,
-    FLY = 12000,
-}
+export const SFX_FREQ = {
+    JUMP: 15000,
+    LAND: 15000,
+    DEATH: 20000,
+    SPRING: 15000,
+    SPLASH: 12000,
+    FLY: 12000,
+} as const;
 
 export enum BAN {
     VOID = 0,
@@ -104,9 +104,9 @@ export const NUM_LEFTOVERS = 50;
 
 export const MAX_VOLUME = 64;
 
-export enum NUM {
-    POBS = 200,
-    OBJECTS = 200,
-    FLIES = 20,
-    LEFTOVERS = 50,
-}
+export const NUM = {
+    POBS: 200,
+    OBJECTS: 200,
+    FLIES: 20,
+    LEFTOVERS: 50,
+} as const;

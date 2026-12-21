@@ -64,13 +64,6 @@ type GameContext = {
     controls: GameInputDevice[];
 };
 
-const fillArray = <Value>(array: Value[], getValue: () => Value) => {
-    for (let i = 0; i < array.length; i++) {
-        array[i] = getValue();
-    }
-    return array;
-};
-
 const getDefaultContext: () => GameContext = () => ({
     state: 'initial',
     info: {
@@ -85,9 +78,9 @@ const getDefaultContext: () => GameContext = () => ({
         page_info: { num_pobs: 0, pobs: [] },
         pob_backbuf: [],
     },
-    player: fillArray(new Array(JNB_MAX_PLAYERS), () => new Player()),
-    ai: fillArray(new Array(JNB_MAX_PLAYERS), () => 0),
-    objects: fillArray(new Array(NUM.OBJECTS), () => new GameObject()),
+    player: Array.from({ length: JNB_MAX_PLAYERS }, () => new Player()),
+    ai: Array.from({ length: JNB_MAX_PLAYERS }, () => 0 as const),
+    objects: Array.from({ length: NUM.OBJECTS }, () => new GameObject()),
     controls: DEFAULT_CONTROLS,
 });
 

@@ -156,8 +156,8 @@ export default function Play() {
         }
         const file = files[0];
         const reader = new FileReader();
-        reader.onload = (e) => {
-            const dat = e.target?.result;
+        reader.addEventListener('load', (loadEvent) => {
+            const dat = loadEvent.target?.result;
             if (dat instanceof ArrayBuffer) {
                 setSelectedLevel({
                     name: `${file.name.split('.')[0]} (Custom Level)`,
@@ -167,7 +167,7 @@ export default function Play() {
                 });
                 setGameOptions((prev) => ({ ...prev, dat }));
             }
-        };
+        });
         reader.readAsArrayBuffer(file);
     };
 
@@ -219,8 +219,9 @@ export default function Play() {
     const prefersReducedMotion =
         typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const banner = showBanner ? (
-        <div
-            className="group relative w-full border-t-1 border-b-1 border-black bg-brainchild-secondary text-white font-bold text-sm overflow-hidden py-0.5 cursor-pointer select-none"
+        <button
+            type="button"
+            className="group relative block w-full border-t-1 border-b-1 border-black bg-brainchild-secondary text-white font-bold text-sm overflow-hidden py-0.5 cursor-pointer select-none text-left"
             onClick={dismissBanner}
         >
             {prefersReducedMotion ? (
@@ -237,7 +238,7 @@ export default function Play() {
             <div className="absolute inset-0 flex items-center justify-center bg-brainchild-secondary opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                 ✕ Dismiss
             </div>
-        </div>
+        </button>
     ) : null;
 
     return (

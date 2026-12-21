@@ -173,9 +173,9 @@ function create_player_anims() {
     ];
 
     const player_anims: PlayerAnim[] = [];
-    for (var c1 = 0; c1 < 7; c1++) {
+    for (let c1 = 0; c1 < 7; c1++) {
         const frames: Frame[] = [];
-        for (var c2 = 0; c2 < 4; c2++) {
+        for (let c2 = 0; c2 < 4; c2++) {
             frames.push({
                 image: player_anim_data[c1 * 10 + c2 * 2 + 2],
                 ticks: player_anim_data[c1 * 10 + c2 * 2 + 3],

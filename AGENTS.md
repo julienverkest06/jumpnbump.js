@@ -8,8 +8,8 @@ Ce fichier fournit aux agents de codage IA le contexte technique, les commandes 
 
 - **Nature** : Portage Web en TypeScript/Preact du jeu multijoueur local _Jump 'n Bump_ (Brainchild Design, 1998, GPL-2.0-or-later).
 - **Langue de documentation** : **Français** (toute nouvelle documentation utilisateur, plan ou commentaire d'architecture est rédigé en français).
-- **Stack actuelle** : Node.js (`.nvmrc` = 24, CI = 22) / `npm`, Vite 6, Preact 10, `preact-iso` (SSG 30 pages), Tailwind CSS v4, TypeScript 5.8 (actuellement non strict), `@webtrack/mod` (WASM/AudioWorklet), `@webtrack/smp`, Prettier.
-- **Stack cible (en cours de planification)** : **Bun + Oxlint + Oxfmt + TypeScript strict + WebGL2 (shaders modernes & fallback Canvas 2D) + `bun test` + Playwright**. Voir [`docs/PLAN-MODERNISATION.md`](./docs/PLAN-MODERNISATION.md).
+- **Stack actuelle** : **Bun** (`bun.lock`), **Oxlint**, **Oxfmt**, Vite 6 (`vite.config.ts`), Preact 10, `preact-iso` (SSG 30 pages), Tailwind CSS v4, TypeScript 5.9, `@webtrack/mod` (WASM/AudioWorklet), `@webtrack/smp`.
+- **Plan de modernisation en cours** : voir [`docs/PLAN-MODERNISATION.md`](./docs/PLAN-MODERNISATION.md).
 
 ---
 
@@ -27,22 +27,14 @@ Ce fichier fournit aux agents de codage IA le contexte technique, les commandes 
 
 ## 3. Commandes de vérification
 
-### Avant la Phase 1 (état actuel)
-
-- Installation : `npm ci`
-- Développement : `npm run dev`
-- Typecheck : `npm run test` _(attention : lance `tsc` qui émet dans `lib/` tant que `noEmit: true` n'est pas activé)_
-- Formatage : `npm run lint` (`prettier -l .`)
-- Build production + SSG : `npm run build` _(doit pré-rendre les 30 pages sans erreur)_
-
-### Après la Phase 1 (cible Bun + Oxlint)
-
 - Installation : `bun install --frozen-lockfile`
-- Lint : `bun run lint` (`oxlint`)
-- Formatage : `bun run format:check`
+- Développement : `bun run dev`
+- Lint : `bun run lint` (`oxlint --deny-warnings`)
+- Formatage : `bun run format:check` (`oxfmt --check .`) / `bun run format`
 - Typecheck : `bun run typecheck` (`tsc --noEmit`)
+- Vérification complète : `bun run check`
 - Tests : `bun test`
-- Build production + SSG : `bun run build`
+- Build production + SSG : `bun run build` _(doit pré-rendre les 30 pages sans erreur)_
 
 ---
 

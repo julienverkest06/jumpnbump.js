@@ -8,7 +8,7 @@ const TICK_LENGTH = 1000 / 60;
 
 const keyb: Record<string, boolean> = {};
 
-export const last_keys: string[] = new Array(50);
+export const last_keys: string[] = Array.from({ length: 50 }, () => '');
 
 function add_last_key(key: string) {
     for (let i = 49; i > 0; i--) {
@@ -85,8 +85,13 @@ export function intr_sysupdate(): number {
                     case KEY.F:
                         if (event.key === 'F' && event.type === 'keydown') {
                             toggle_fullscreen();
-                            break;
+                        } else {
+                            if (event.type === 'keyup') {
+                                add_last_key(event.key);
+                            }
+                            addkey(event.scancode, event.type === 'keydown');
                         }
+                        break;
                     default:
                         if (event.type === 'keyup') {
                             add_last_key(event.key);
