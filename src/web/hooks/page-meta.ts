@@ -11,7 +11,7 @@ export type PageMeta = {
     robots?: string;
     ogUrl: string;
     canonical?: string;
-    structuredData?: Record<string, any>;
+    structuredData?: Record<string, unknown>;
 };
 
 function updateOrCreateMeta(attribute: string, value: string) {

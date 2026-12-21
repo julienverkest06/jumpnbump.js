@@ -22,17 +22,32 @@ enum NETCMD {
     KILL = 8,
 }
 
-type NetPacket = {
-    cmd: NETCMD;
-    arg: number;
-    arg2: any;
-    arg3: any;
-    arg4: any;
+type MovePayload = {
+    movement_type: MOVEMENT;
+    new_val: boolean;
 };
+
+type KillPacket = {
+    cmd: NETCMD.KILL;
+    arg: number;
+    arg2: number;
+    arg3: number;
+    arg4: number;
+};
+
+type MovePacket = {
+    cmd: NETCMD.MOVE;
+    arg: number;
+    arg2: MovePayload;
+    arg3: number;
+    arg4: number;
+};
+
+type NetPacket = KillPacket | MovePacket;
 
 export function serverSendKillPacket(killer: number, victim: number) {
     const player = ctx.player;
-    const pkt = {
+    const pkt: KillPacket = {
         cmd: NETCMD.KILL,
         arg: killer,
         arg2: victim,
@@ -46,7 +61,7 @@ export function serverSendKillPacket(killer: number, victim: number) {
     }
 }
 
-function processKillPacket(pkt: NetPacket) {
+function processKillPacket(pkt: KillPacket) {
     const player = ctx.player;
     let c1 = pkt.arg;
     let c2 = pkt.arg2;
@@ -130,7 +145,7 @@ function processKillPacket(pkt: NetPacket) {
     }
 }
 
-export function processMovePacket(pkt: NetPacket) {
+export function processMovePacket(pkt: MovePacket) {
     const player = ctx.player;
     const playerid = pkt.arg;
     const { movement_type, new_val } = pkt.arg2;
@@ -151,7 +166,7 @@ export function processMovePacket(pkt: NetPacket) {
 
 export function tellServerPlayerMoved(player_id: number, movement_type: MOVEMENT, new_val: boolean) {
     const player = ctx.player;
-    const pkt: NetPacket = {
+    const pkt: MovePacket = {
         cmd: NETCMD.MOVE,
         arg: player_id,
         arg2: {

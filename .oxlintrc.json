@@ -13,5 +13,13 @@
         "eslint/no-await-in-loop": "off",
         "import/no-unassigned-import": ["warn", { "allow": ["**/*.css"] }]
     },
+    "overrides": [
+        {
+            "files": ["**/*.d.ts"],
+            "rules": {
+                "eslint/no-var": "off"
+            }
+        }
+    ],
     "ignorePatterns": ["dist", "lib", "public", "node_modules"]
 }

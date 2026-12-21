@@ -1,3 +1,4 @@
+import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Card } from '../components/card';
 import { Layout } from '../layout';
@@ -75,8 +76,8 @@ export default function Levels() {
             ? `Jump 'n Bump Levels - Page ${currentPage} of ${numberOfPages}`
             : levelsPageMeta.title;
 
-    const onPageSelect = (e: any) => {
-        const selectedPage = Number(e.target.value);
+    const onPageSelect = (e: JSX.TargetedEvent<HTMLSelectElement>) => {
+        const selectedPage = Number(e.currentTarget.value);
         if (Number.isInteger(selectedPage) && selectedPage > 0 && selectedPage <= numberOfPages) {
             route(`/levels/${selectedPage}`);
         }
@@ -123,8 +124,8 @@ export default function Levels() {
         setNumberOfPages(nextNumberOfPages);
     }, [page, searchQuery]);
 
-    const onSearchQueryInput = (e: any) => {
-        const newSearchQuery = e.target.value;
+    const onSearchQueryInput = (e: JSX.TargetedEvent<HTMLInputElement>) => {
+        const newSearchQuery = e.currentTarget.value;
         route(`/levels/1${newSearchQuery ? `?search=${newSearchQuery}` : ''}`);
     };
 

@@ -1,3 +1,4 @@
+import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { RECOMMENDED_LEVELS } from '../constants';
 import { LevelItem } from './level-item';
@@ -142,7 +143,7 @@ export function LevelSelector({
                             type="text"
                             placeholder="Search by name"
                             className="border-inset border-2 px-1 bg-white text-md md:text-sm"
-                            onInput={(e: any) => setSearchQuery(e.target.value)}
+                            onInput={(e: JSX.TargetedEvent<HTMLInputElement>) => setSearchQuery(e.currentTarget.value)}
                         />
                     </div>
                 </div>

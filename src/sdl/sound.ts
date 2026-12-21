@@ -2,9 +2,7 @@ import { read_data } from '../data';
 import { MAX_VOLUME, MOD, SFX } from '../constants';
 import { Smp } from '@webtrack/smp';
 import { Mod } from '@webtrack/mod';
-/* @ts-ignore - Special static import with Vite */
 import audioWorkletUrl from '@webtrack/mod/dist/mod-processor.js?url';
-/* @ts-ignore - Special static import with Vite */
 import wasmUrl from '@webtrack/mod/dist/hxcmod_player.wasm?url';
 import context from '../context';
 
@@ -14,7 +12,7 @@ const sounds: ArrayBuffer[] = [];
 const channels: Smp[][] = [];
 const tracks: Mod[] = [];
 let currentTrack: MOD | null = null;
-const getCurrentTrack = () => tracks[currentTrack] ?? null;
+const getCurrentTrack = () => (currentTrack !== null ? (tracks[currentTrack] ?? null) : null);
 
 const SAFE_MIN_SAMPLE_RATE = 8000;
 const SAFE_MAX_SAMPLE_RATE = 96000;
@@ -38,8 +36,8 @@ export function dj_play_sfx(
     sfx_num: number,
     freq: number,
     volume: number,
-    panning: number,
-    delay: number,
+    _panning: number,
+    _delay: number,
     channel: number
 ) {
     if (context.info.music_no_sound || context.info.no_sound) {
@@ -182,6 +180,6 @@ function handleKeyboardUserGesture(event: KeyboardEvent) {
 
     // Ignore arrow keys, as they are not considered user gestures in Firefox
     if (!isArrowKeys && event.isTrusted) {
-        window.removeEventListener(event.type, handleKeyboardUserGesture);
+        window.removeEventListener('keydown', handleKeyboardUserGesture);
     }
 }

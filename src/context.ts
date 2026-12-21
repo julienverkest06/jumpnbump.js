@@ -2,43 +2,43 @@ import { GameInputDevice } from 'inputs';
 import { Pob } from './assets';
 import { DEFAULT_CONTROLS, JNB_MAX_PLAYERS, NUM } from './constants';
 
-class Player {
-    action_left: boolean;
-    action_up: boolean;
-    action_right: boolean;
-    enabled: boolean;
-    dead_flag: boolean;
-    bumps: number;
-    bumped: number[] = [];
-    // Movement State,
-    x: number;
-    y: number;
-    x_add: number;
-    y_add: number;
-    direction: number;
-    jump_ready: number;
-    jump_abort: number;
-    in_water: number;
-    // Animation State,
-    anim: number;
-    frame: number;
-    frame_tick: number;
-    image: number;
+export class Player {
+    action_left = false;
+    action_up = false;
+    action_right = false;
+    enabled = false;
+    dead_flag = false;
+    bumps = 0;
+    bumped: number[] = [0, 0, 0, 0];
+    // Movement State
+    x = 0;
+    y = 0;
+    x_add = 0;
+    y_add = 0;
+    direction = 0;
+    jump_ready = 0;
+    jump_abort = 0;
+    in_water = 0;
+    // Animation State
+    anim = 0;
+    frame = 0;
+    frame_tick = 0;
+    image = 0;
 }
 
-class GameObject {
-    used: number;
-    type: number;
-    x: number;
-    y: number;
-    x_add: number;
-    y_add: number;
-    x_acc: number;
-    y_acc: number;
-    anim: number;
-    frame: number;
-    ticks: number;
-    image: number;
+export class GameObject {
+    used = 0;
+    type = 0;
+    x = 0;
+    y = 0;
+    x_add = 0;
+    y_add = 0;
+    x_acc = 0;
+    y_acc = 0;
+    anim = 0;
+    frame = 0;
+    ticks = 0;
+    image = 0;
 }
 
 type GameContext = {

@@ -106,7 +106,9 @@ export class PalettedRenderer {
 
     setPalette(palette: Uint8ClampedArray): void {
         this.palette = palette;
-        this.imageCache.updatePaletteKey(crc32(palette as any).toString(16));
+        this.imageCache.updatePaletteKey(
+            crc32(new Uint8Array(palette.buffer, palette.byteOffset, palette.byteLength)).toString(16)
+        );
     }
 
     registerBackground(background: Uint8ClampedArray): void {

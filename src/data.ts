@@ -2,8 +2,8 @@ import { toShort } from './c';
 import { BAN } from './constants';
 import { Gob, GobName } from './assets';
 
-let datafile_buffer;
-let datafile_index;
+let datafile_buffer: Uint8Array = new Uint8Array(0);
+let datafile_index: Record<string, FileRef> = {};
 
 const PIXEL_WIDTH = 400;
 const PIXEL_HEIGHT = 256;
@@ -17,16 +17,14 @@ type FileRef = {
 const flip = false;
 
 function read_dat_index(): Record<string, FileRef> {
-    const dat_index = {};
+    const dat_index: Record<string, FileRef> = {};
 
     let ptr = 0;
     const num_files_contained = read_four_byte_int(ptr);
     ptr += 4;
 
     for (let file_number = 0; file_number < num_files_contained; file_number++) {
-        const file_name = String.fromCharCode
-            .apply(null, datafile_buffer.subarray(ptr, ptr + 12))
-            .replace(/[^\x20-\xFF]/g, '');
+        const file_name = String.fromCharCode(...datafile_buffer.subarray(ptr, ptr + 12)).replace(/[^\x20-\xFF]/g, '');
         ptr += 12;
         const file_offset = read_four_byte_int(ptr);
         ptr += 4;
@@ -71,7 +69,7 @@ export function dat_filelen(requested_file_name: string): number {
     return file_len;
 }
 
-export function read_pcx(filename, pal) {
+export function read_pcx(filename: string, pal: Uint8ClampedArray | null): Uint8ClampedArray {
     let handle = dat_open(filename);
     handle += 128; //Assume header says PCX_256_COLORS (8 bits per pixel, 1 plane)
     const buf_len = PIXEL_WIDTH * PIXEL_HEIGHT;

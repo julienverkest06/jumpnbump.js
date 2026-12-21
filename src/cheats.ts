@@ -10,7 +10,7 @@ export const cheats = {
 };
 
 const clear = () => {
-    last_keys.fill(undefined);
+    last_keys.fill('');
 };
 
 export function reset_cheats() {

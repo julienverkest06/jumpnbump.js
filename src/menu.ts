@@ -33,14 +33,17 @@ const NUM_MESSAGES = message.length;
 
 export async function menu() {
     let c1;
-    let esc_pressed;
-    let end_loop_flag, new_game_flag, fade_flag;
+    let esc_pressed: boolean | undefined;
+    let end_loop_flag = 0;
+    let new_game_flag = 0;
+    let fade_flag = 0;
     let mod_vol = 0,
         mod_fade_direction = 0;
-    let cur_message;
-    let fade_dir, fade_count;
+    let cur_message = 0;
+    let fade_dir = 0;
+    let fade_count = 0;
     let fade_pal = new Uint8ClampedArray(48);
-    let update_count;
+    let update_count = 0;
     const player = ctx.player;
     const main_info = ctx.info;
     const rabbit_gobs = get_gob('rabbit');
@@ -104,7 +107,7 @@ export async function menu() {
                 new_game_flag = 0;
                 memset(menu_pal, 0, 768);
                 mod_fade_direction = 0;
-            } else if (!key_pressed(KEY.ESCAPE)) esc_pressed = 0;
+            } else if (!key_pressed(KEY.ESCAPE)) esc_pressed = false;
 
             update_player_actions();
             for (c1 = 0; c1 < JNB_MAX_PLAYERS; c1++) {

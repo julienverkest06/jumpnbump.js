@@ -159,12 +159,13 @@ function collision_check() {
 async function game_loop() {
     const main_info = ctx.info;
     const player = ctx.player;
-    let mod_vol, sfx_vol;
+    let mod_vol = 0;
+    let sfx_vol = 0;
     let update_count = 1;
     let end_loop_flag = 0;
     let fade_flag = 0;
     let update_palette = 0;
-    let mod_fade_direction;
+    let mod_fade_direction = 0;
 
     const rabbit_gobs = get_gob('rabbit');
 
@@ -332,9 +333,9 @@ async function game_loop() {
     return 0;
 }
 
-async function menu_loop() {
+async function menu_loop(): Promise<number> {
     const player = ctx.player;
-    let mod_vol;
+    let mod_vol = 0;
     let c1, c2;
     const main_info = ctx.info;
 
@@ -514,6 +515,7 @@ async function menu_loop() {
 
         if (is_net) return 0; /* don't go back to menu if in net game. */
     }
+    return 0;
 }
 
 export type MainOptions = {
@@ -540,7 +542,7 @@ export async function main(canvas: HTMLCanvasElement, options: MainOptions): Pro
 
     if ((await init_program(canvas, options.dat, pal)) != 0) {
         deinit_program();
-        return;
+        return 1;
     }
 
     let result = await menu_loop();
@@ -713,12 +715,12 @@ function cpu_move() {
                 tar_posx - cur_posx < 32 + 8 &&
                 tar_posx - cur_posx > -32
             ) {
-                lm = !lm;
-                rm = !rm;
+                lm = lm ? 0 : 1;
+                rm = rm ? 0 : 1;
             } else if (tar_posx - cur_posx < 4 + 8 && tar_posx - cur_posx > -4) {
                 // makes the bunnies less "nervous"
                 lm = 0;
-                lm = 0;
+                rm = 0;
             }
 
             /* Y-axis movement */
@@ -1190,7 +1192,8 @@ function steer_players() {
 function position_player(player_num: number) {
     const player = ctx.player;
     let c1;
-    let s1, s2;
+    let s1 = 0;
+    let s2 = 0;
 
     for (let outerAttempt = 0; outerAttempt < 2048; outerAttempt++) {
         for (let innerAttempt = 0; innerAttempt < 2048; innerAttempt++) {
@@ -1617,11 +1620,12 @@ function update_objects() {
     }
 }
 
-async function init_level(level: number, levelPal: Uint8ClampedArray): Promise<number> {
+async function init_level(_level: number, levelPal: Uint8ClampedArray): Promise<number> {
     const player = ctx.player;
     const objects = ctx.objects;
     let c1, c2;
-    let s1, s2;
+    let s1 = 0;
+    let s2 = 0;
 
     let background_pic = read_pcx('level.pcx', levelPal);
     let mask_pic = read_pcx('mask.pcx', null);

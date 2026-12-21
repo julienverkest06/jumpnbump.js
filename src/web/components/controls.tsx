@@ -130,14 +130,15 @@ export function Controls({
         const newPlayerControls = { ...playerControls, [player]: controlId };
         const currentConfigs = configsOverride ?? gamepadConfigs;
 
-        const newErrors = {};
+        const newErrors: ControlErrors = {};
         Object.entries(newPlayerControls).forEach(([currentPlayer, control]) => {
             const duplicatePlayers = Object.entries(newPlayerControls)
                 .filter(([p, c]) => c === control && p !== currentPlayer)
                 .map(([p]) => p);
 
             if (duplicatePlayers.length > 0) {
-                newErrors[currentPlayer] = `Same control scheme as ${duplicatePlayers.join(', ')}`;
+                newErrors[currentPlayer as keyof ControlErrors] =
+                    `Same control scheme as ${duplicatePlayers.join(', ')}`;
             }
         });
 

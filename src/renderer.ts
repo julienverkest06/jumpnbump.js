@@ -8,7 +8,7 @@ import { get_pixel, put_pob, set_pixel } from './sdl/gfx';
 import ctx from './context';
 import { Gob } from './assets';
 
-const mask_pic = [];
+const mask_pic: Uint8ClampedArray | null = null;
 
 type Scores = {
     num_pobs: number;
@@ -97,7 +97,7 @@ export function add_object(
     }
 }
 
-export function add_pob(page: number, x: number, y: number, image: number, pob_data: Gob): number {
+export function add_pob(_page: number, x: number, y: number, image: number, pob_data: Gob): number {
     const main_info = ctx.info;
 
     if (main_info.page_info.num_pobs >= NUM.POBS) return 1;
@@ -114,7 +114,7 @@ export function add_pob(page: number, x: number, y: number, image: number, pob_d
     return 0;
 }
 
-export function add_score(player: number, position: number, x: number, y: number, image: number, pob_data: Gob) {
+export function add_score(_player: number, _position: number, x: number, y: number, image: number, pob_data: Gob) {
     const pob = {
         x: x,
         y: y,
@@ -124,7 +124,7 @@ export function add_score(player: number, position: number, x: number, y: number
     scores.pobs.push(pob);
 }
 
-export function add_leftovers(player: number, x: number, y: number, image: number, pob_data: Gob) {
+export function add_leftovers(_player: number, x: number, y: number, image: number, pob_data: Gob) {
     if (leftovers.page.num_pobs >= NUM.LEFTOVERS) return 1;
 
     const leftover = {

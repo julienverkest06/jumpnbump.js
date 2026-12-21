@@ -26,10 +26,13 @@ function App() {
 }
 
 if (typeof window !== 'undefined') {
-    hydrate(<App />, document.getElementById('app'));
+    const appElement = document.getElementById('app');
+    if (appElement) {
+        hydrate(<App />, appElement);
+    }
 }
 
-function getHeadElements(meta: PageMeta) {
+function getHeadElements(meta: Partial<PageMeta>) {
     return [
         { type: 'meta', props: { name: 'description', content: meta.description } },
         { type: 'meta', props: { name: 'keywords', content: meta.keywords?.join(', ') } },

@@ -18,7 +18,7 @@ type PlayerAnim = {
 
 function create_object_anims() {
     const object_anims: ObjectAnim[] = [];
-    const object_anim_data = [
+    const object_anim_data: [number, number, [number, number][]][] = [
         [
             6,
             0,

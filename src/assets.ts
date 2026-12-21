@@ -1,8 +1,8 @@
 export type GobName = 'rabbit' | 'font' | 'objects' | 'numbers';
 
 export class Gob {
-    name: GobName;
-    num_images: number;
+    name: GobName = 'rabbit';
+    num_images = 0;
     width: number[] = [];
     height: number[] = [];
     hs_x: number[] = [];
@@ -12,10 +12,10 @@ export class Gob {
 }
 
 export class Pob {
-    x: number;
-    y: number;
-    image: number;
-    pob_data: Gob;
+    x = 0;
+    y = 0;
+    image = 0;
+    pob_data: Gob = new Gob();
 }
 
 const gobs = new Map<GobName, Gob>();
@@ -24,6 +24,10 @@ export const register_gob = (gob: Gob) => {
     gobs.set(gob.name, gob);
 };
 
-export const get_gob = (name: GobName) => {
-    return gobs.get(name);
+export const get_gob = (name: GobName): Gob => {
+    const gob = gobs.get(name);
+    if (!gob) {
+        throw new Error(`Gob "${name}" is not registered`);
+    }
+    return gob;
 };

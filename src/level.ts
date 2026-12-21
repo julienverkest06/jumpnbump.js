@@ -35,7 +35,7 @@ export function GET_BAN_MAP_XY(x: number, y: number) {
     }
 }
 
-export function GET_BAN_MAP_TILE(pos_y, pos_x) {
+export function GET_BAN_MAP_TILE(pos_y: number, pos_x: number): number {
     if (pos_y < 0) pos_y = 0;
     return ban_map[pos_y][pos_x];
 }

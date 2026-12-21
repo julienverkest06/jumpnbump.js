@@ -11,7 +11,11 @@ let ctx: CanvasRenderingContext2D;
 let renderer: PalettedRenderer;
 
 export function gfx_init(canvas: HTMLCanvasElement) {
-    ctx = canvas.getContext('2d');
+    const context2d = canvas.getContext('2d');
+    if (!context2d) {
+        throw new Error('Failed to acquire 2D rendering context');
+    }
+    ctx = context2d;
     renderer = new PalettedRenderer(SCREEN_WIDTH, SCREEN_HEIGHT);
 }
 
@@ -35,7 +39,7 @@ export function get_pixel(_page: number, _x: number, _y: number): number {
     return 0;
 }
 
-export function set_pixel(page: number, x: number, y: number, color: number) {
+export function set_pixel(_page: number, x: number, y: number, color: number) {
     renderer.putObject(x, y, {
         key: 'fly',
         data: Uint8ClampedArray.from([color, color, color]),
@@ -52,7 +56,7 @@ export function put_pob(
     image: number,
     gob: Gob,
     _use_mask: number,
-    _mask_pic: any
+    _mask_pic: Uint8ClampedArray | null
 ) {
     // assert(drawing_enable == 1);
     assert(gob);
@@ -78,7 +82,7 @@ export function register_background(pixels: Uint8ClampedArray, pal: Uint8Clamped
     renderer.registerBackground(pixels);
 }
 
-export function register_mask(pixels: Uint8ClampedArray, _pal: Uint8ClampedArray) {
+export function register_mask(pixels: Uint8ClampedArray, _pal: Uint8ClampedArray | null) {
     renderer.registerMask(pixels);
 }
 

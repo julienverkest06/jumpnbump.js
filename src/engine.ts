@@ -10,8 +10,8 @@ export type GameState = 'initial' | 'running' | 'paused' | 'stopped';
 
 export class Engine {
     canvas: HTMLCanvasElement;
-    options: MainOptions;
-    renderer: PalettedRenderer;
+    options: MainOptions | null = null;
+    renderer: PalettedRenderer | null = null;
     private exitCallback: (exitCode: number) => void = () => {};
     private stateChangeCallback: (state: GameState) => void = () => {};
     constructor(canvas: HTMLCanvasElement) {
@@ -26,6 +26,9 @@ export class Engine {
     }
 
     async run() {
+        if (!this.options) {
+            throw new Error('Engine must be initialized with options before running');
+        }
         this.changeState('running');
         return main(this.canvas, this.options).then((num) => this.exitCallback(num));
     }

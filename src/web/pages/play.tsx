@@ -149,8 +149,8 @@ export default function Play() {
         onLevelSelect(otherLevels[Math.floor(Math.random() * otherLevels.length)]);
     };
 
-    const onCustomLevelLoad = (e: any) => {
-        const { files } = e.target;
+    const onCustomLevelLoad = (e: JSX.TargetedEvent<HTMLInputElement>) => {
+        const { files } = e.currentTarget;
         if (!files || !files.length) {
             return;
         }
@@ -354,7 +354,9 @@ export default function Play() {
                                 type="checkbox"
                                 className="w-4 h-4"
                                 checked={gameOptions.noflies}
-                                onChange={(e: any) => setGameOptions({ ...gameOptions, noflies: e.target.checked })}
+                                onChange={(e: JSX.TargetedEvent<HTMLInputElement>) =>
+                                    setGameOptions({ ...gameOptions, noflies: e.currentTarget.checked })
+                                }
                             />
                             <span className="text-md md:text-sm">No Flies</span>
                         </label>
@@ -363,7 +365,9 @@ export default function Play() {
                                 type="checkbox"
                                 className="w-4 h-4"
                                 checked={gameOptions.nogore}
-                                onChange={(e: any) => setGameOptions({ ...gameOptions, nogore: e.target.checked })}
+                                onChange={(e: JSX.TargetedEvent<HTMLInputElement>) =>
+                                    setGameOptions({ ...gameOptions, nogore: e.currentTarget.checked })
+                                }
                             />
                             <span className="text-md md:text-sm">No Gore</span>
                         </label>
@@ -372,7 +376,9 @@ export default function Play() {
                                 type="checkbox"
                                 className="w-4 h-4"
                                 checked={gameOptions.nosound || gameOptions.musicnosound}
-                                onChange={(e: any) => setGameOptions({ ...gameOptions, nosound: e.target.checked })}
+                                onChange={(e: JSX.TargetedEvent<HTMLInputElement>) =>
+                                    setGameOptions({ ...gameOptions, nosound: e.currentTarget.checked })
+                                }
                                 disabled={gameOptions.musicnosound}
                             />
                             <span className="text-md md:text-sm">No Sound Effects</span>
@@ -382,11 +388,11 @@ export default function Play() {
                                 type="checkbox"
                                 className="w-4 h-4"
                                 checked={gameOptions.musicnosound}
-                                onChange={(e: any) =>
+                                onChange={(e: JSX.TargetedEvent<HTMLInputElement>) =>
                                     setGameOptions({
                                         ...gameOptions,
-                                        musicnosound: e.target.checked,
-                                        nosound: e.target.checked ? true : gameOptions.nosound,
+                                        musicnosound: e.currentTarget.checked,
+                                        nosound: e.currentTarget.checked ? true : gameOptions.nosound,
                                     })
                                 }
                             />
