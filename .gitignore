@@ -3,6 +3,5 @@ node_modules
 lib
 dist
 .playwright*
-.claude
-docs
+.claude/settings.local.json
 .superpowers

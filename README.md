@@ -1,58 +1,95 @@
-# Jump 'n Bump (JavaScript)
+# Jump 'n Bump (JavaScript / TypeScript)
 
-![Screenshot](/public/screenshot.png 'Screenshot')
+![Capture d'écran de Jump 'n Bump](/public/screenshot.png 'Capture d’écran de Jump ’n Bump')
 
-> **Play in your browser at https://jumpnbump.net** 🐰✨
+> **Jouer en ligne (version originale Web) : <https://jumpnbump.net/>** 🐰✨
 >
-> Alternatively available at https://jumpnbump.netlify.app
+> **En savoir plus sur le jeu : [Jump 'n Bump sur Wikipédia](https://fr.wikipedia.org/wiki/Jump_%27n_Bump)**
 
-A JavaScript port of the original Jump 'n Bump game.
+Portage Web moderne du célèbre jeu culte **Jump 'n Bump** ! Jusqu'à **4 joueurs** incarnent des lapins (**Dott**, **Jiffy**, **Fizz** et **Mijji**) et s'affrontent sur un même écran en se sautant sur la tête dans plus de **250 niveaux** jouables au clavier, à la souris ou à la manette.
 
-Play the classic Jump 'n Bump game directly in your browser! Choose from 200+ levels, customize game options, and enjoy the original multiplayer bunny action with friends around one keyboard or with game controllers.
+Créé en **1998** pour MS-DOS par **Brainchild Design**, libéré sous licence **GNU GPL** en 1999, puis porté vers SDL, SDL2 et enfin en JavaScript/TypeScript par Jamie Sinclair, ce dépôt est un **fork en cours de modernisation** (`julienverkest06/jumpnbump.js`) visant un socle **Bun + Oxlint + TypeScript strict + Rendu WebGL2 & shaders modernes + Tests + Compatibilité IA**.
 
-Jump 'n Bump was originally a DOS game by Brainchild Design, which was open sourced under the GPL license and ported to SDL, and then SDL2, and now JavaScript!
+---
 
-## Controls
+## Contrôles rapides
 
-The controls are keyboard layout-independent, which means that regardless of
-the layout that you are using (e.g. AZERTY or Dvorak), they are located as if
-it were QWERTY.
+Les touches de déplacement sont **indépendantes de la disposition clavier** (elles utilisent les positions physiques des touches). Voici la correspondance sur clavier **AZERTY (FR)** et **QWERTY** :
 
-The controls on a **QWERTY** keyboard are:
+| Lapin          | Clavier AZERTY (FR)            | Clavier QWERTY                 |
+| -------------- | ------------------------------ | ------------------------------ |
+| **Dott** (J1)  | `←`, `↑`, `→`                  | `←`, `↑`, `→`                  |
+| **Jiffy** (J2) | `Q`, `Z`, `D`                  | `A`, `W`, `D`                  |
+| **Fizz** (J3)  | `J`, `I`, `L`                  | `J`, `I`, `L`                  |
+| **Mijji** (J4) | `4`, `8`, `6` (pavé numérique) | `4`, `8`, `6` (pavé numérique) |
 
-- A, W, D to steer Dot
-- ←, ↑, → to steer Jiffy
-- J, I, L to steer Fizz
-- 4, 8, 6 to steer Mijji (on the numeric pad)
+- **Manettes** : support natif via la _Web Gamepad API_ (profils pré-configurés _8BitDo Micro_, _Joy-Con_, et assistant de configuration **Configure** pour toute autre manette).
+- **Souris** : assignable à un joueur dans le menu des contrôles.
+- **Raccourcis** :
+    - `1`, `2`, `3`, `4` : active/désactive l'IA (bot) pour chaque lapin.
+    - `?` : affiche/masque l'aide des raccourcis.
+    - `Maj + F` (`F`) : bascule le mode plein écran.
+    - `Échap` (`ESC`) : termine la manche en cours ou quitte vers l'interface Web.
 
-- ? (SHIFT + /) toggles the shortcut overlay
-- F (SHIFT + f) toggles fullscreen
-- ESC ends the current game. When pressed from the menu screen it will exit to the Web UI landing page.
+---
 
-### Game Controllers
+## Niveaux personnalisés & codes secrets
 
-Game controllers (gamepads) are supported via the Web Gamepad API. When a controller is connected, it will appear as an option in the player control dropdowns on the start screen.
+- **256 niveaux communautaires** sont inclus dans `public/levels/` (accessibles via **Change level**, **Random** ou la page `/levels`).
+- Chargez n'importe quel fichier `.dat` local via le bouton **Load Custom Level**.
+- Tapez `pogostick`, `bunniesinspace`, `jetpack`, `lordoftheflies` ou `bloodisthickerthanwater` en pleine partie pour activer les modes secrets !
 
-Some controllers have built-in default mappings (e.g. 8BitDo Micro, Nintendo Joy-Con). For other controllers, you can use the **Configure** button to map your own left, right, and jump inputs. Both buttons and analog stick axes are supported. If you would like to contribute mappings for your own controllers, please submit a PR with the details!
+---
 
-## Extra levels
+## Installation & développement
 
-Additional levels can be loaded from the Web UI `Change level` button.
+Prérequis actuels : **Node.js 22/24** (`.nvmrc` = `24`, CI = `22` ; migration vers **Bun** planifiée en Phase 1).
 
-You can also play any valid `.dat` level file from your computer. Select the `Load Custom Level` button and choose the file from your Computer.
+```bash
+git clone https://github.com/julienverkest06/jumpnbump.js.git jumpnbump
+cd jumpnbump
+npm ci
+npm run dev
+```
 
-## Compilation
+Autres commandes disponibles :
 
-Requires Node.js 20+ to be installed on your machine.
+```bash
+npm run test     # Vérification TypeScript (tsc)
+npm run lint     # Vérification du formatage (Prettier)
+npm run build    # Build de production + pré-rendu SSG (30 pages)
+npm run preview  # Prévisualisation du build local
+```
 
-1. Clone this repository
-1. Change to the root directory of the repository
-1. Run `npm install`
-1. Run `npm run dev`
-1. _(Optionally)_ To build final static assets run `npm run build`
+---
 
-## License
+## Documentation en français
 
-Jump 'n Bump is distributed under the GNU General Public License, version 2, or
-(at your option) any later version (GPL-2.0+). See the AUTHORS file for
-credits.
+Toute la documentation du projet est disponible dans [`docs/`](./docs/) :
+
+- 📋 **[Grand plan de modernisation (`docs/PLAN-MODERNISATION.md`)](./docs/PLAN-MODERNISATION.md)** — Audit chiffré, bugs identifiés et feuille de route en 7 phases (Bun, Oxlint, TypeScript strict, tests, refacto moteur, **refonte graphique WebGL2 & shaders modernes**, audio/assets, UI/i18n/PWA, IA & multijoueur).
+- 🏗️ **[Architecture technique (`docs/ARCHITECTURE.md`)](./docs/ARCHITECTURE.md)** — Cartographie complète du moteur, de la couche SDL, de l'UI Preact/SSG et des formats binaires `.dat`/`.gob`/`.pcx`.
+- 🐰 **[Guide du joueur (`docs/GUIDE-JOUEUR.md`)](./docs/GUIDE-JOUEUR.md)** — Histoire du jeu, règles, contrôles AZERTY/manettes, codes secrets et niveaux.
+- 🤝 **[Guide de contribution (`docs/CONTRIBUER.md`)](./docs/CONTRIBUER.md)** — Workflow de développement, conventions et utilisation des agents IA.
+
+---
+
+## Compatibilité IA & Skills
+
+Ce dépôt est conçu pour être **natif IA** (_AI-ready_) afin d'accélérer sa modernisation et sa maintenance avec des assistants de codage (Claude Code, Antigravity, Codex, OpenCode, Cursor…) :
+
+- [`AGENTS.md`](./AGENTS.md) — Instructions universelles du dépôt pour les agents IA.
+- [`CLAUDE.md`](./CLAUDE.md) — Point d'entrée dédié à Claude Code.
+- [`.agents/skills/`](./.agents/skills/) (également exposé via `.claude/skills/`) :
+    - `jumpnbump-modernize` — Pilotage incrémental des 7 phases de modernisation.
+    - `jumpnbump-engine` — Expertise sur le moteur de jeu, la physique 16.16, le rendu palettisé et l'audio MOD/SMP.
+    - `jumpnbump-webgl` — Pipeline GPU WebGL2 natif, LUT palette 256 couleurs, shaders modernes (HD/CRT, eau animée, ombres/bloom) et fallback Canvas 2D.
+    - `jumpnbump-levels` — Format binaire `.dat`, validation et gestion du catalogue des 256 niveaux.
+    - `jumpnbump-controls-ui` — Interface Preact + Tailwind v4, manettes Gamepad API et règles SSG.
+    - `jumpnbump-qa-verify` — Checklist et commandes de vérification qualité avant commit/PR.
+
+---
+
+## Licence & crédits
+
+_Jump 'n Bump_ est distribué sous licence **GNU General Public License v2.0 ou ultérieure (`GPL-2.0-or-later`)**. Voir [`LICENSE`](./LICENSE) et [`AUTHORS`](./AUTHORS) pour l'ensemble des crédits (Brainchild Design, portages SDL/SDL2, et portage JavaScript original par Jamie Sinclair).
