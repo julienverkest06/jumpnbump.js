@@ -659,12 +659,29 @@ export class WebGLRenderer implements GameRenderer {
                 const row = Math.floor(sprite.imageIndex / hdSheet.cols);
                 const texW = hdSheet.image.naturalWidth || hdSheet.image.width || 1;
                 const texH = hdSheet.image.naturalHeight || hdSheet.image.height || 1;
-                const u0 = (col * hdSheet.cellWidth) / texW;
-                const v0 = (row * hdSheet.cellHeight) / texH;
-                const u1 = ((col + 1) * hdSheet.cellWidth) / texW;
-                const v1 = ((row + 1) * hdSheet.cellHeight) / texH;
+                const pad = hdSheet.padding ?? 0;
+                const drawPxW = Math.min(hdSheet.cellWidth, sprite.width * hdSheet.scale + pad * 2);
+                const drawPxH = Math.min(hdSheet.cellHeight, sprite.height * hdSheet.scale + pad * 2);
+                const px0 = col * hdSheet.cellWidth;
+                const py0 = row * hdSheet.cellHeight;
+                const u0 = px0 / texW;
+                const v0 = py0 / texH;
+                const u1 = (px0 + drawPxW) / texW;
+                const v1 = (py0 + drawPxH) / texH;
+                const padLogical = pad / hdSheet.scale;
                 const targetMap = isOverlay ? this.hdOverlayBatches : this.hdMaskedBatches;
-                this.pushHdSprite(targetMap, gobName, x, y, sprite.width, sprite.height, u0, v0, u1, v1);
+                this.pushHdSprite(
+                    targetMap,
+                    gobName,
+                    x - padLogical,
+                    y - padLogical,
+                    sprite.width + padLogical * 2,
+                    sprite.height + padLogical * 2,
+                    u0,
+                    v0,
+                    u1,
+                    v1
+                );
                 return;
             }
         }

@@ -11,6 +11,14 @@
             "cellWidth": 64,
             "cellHeight": 88,
             "scale": 4
+        },
+        "rabbit": {
+            "src": "rabbits-hd.png",
+            "cols": 18,
+            "cellWidth": 74,
+            "cellHeight": 70,
+            "padding": 3,
+            "scale": 4
         }
     }
 }

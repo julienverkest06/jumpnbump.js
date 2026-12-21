@@ -5,6 +5,8 @@ export type HdSpriteSheetEntry = {
     cols: number;
     cellWidth: number;
     cellHeight: number;
+    /** Optional inner padding (in HD pixels) around each sprite inside its cell to prevent UV bleed. */
+    padding?: number;
     /** Pixel scale relative to native 400x256 logical coordinates (e.g. 4 for 1600x1024). */
     scale: number;
 };
@@ -36,6 +38,7 @@ export type HdPackManifest = {
                 cols: number;
                 cellWidth: number;
                 cellHeight: number;
+                padding?: number;
                 scale?: number;
             }
         >
@@ -98,6 +101,7 @@ export async function loadHdGraphicPack(baseUrl = GLASS_REMASTER_BASE_URL): Prom
                         cols: spec.cols,
                         cellWidth: spec.cellWidth,
                         cellHeight: spec.cellHeight,
+                        padding: spec.padding ?? 0,
                         scale: spec.scale ?? manifest.scale,
                     };
                 }
