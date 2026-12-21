@@ -19,6 +19,14 @@
             "cellHeight": 70,
             "padding": 3,
             "scale": 4
+        },
+        "objects": {
+            "src": "objects-hd.png",
+            "cols": 10,
+            "cellWidth": 126,
+            "cellHeight": 54,
+            "padding": 3,
+            "scale": 4
         }
     }
 }
