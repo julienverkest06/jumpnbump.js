@@ -6,6 +6,7 @@ import { SITE_URL } from './site-config';
 import './app.css';
 
 const About = lazy(() => import('./pages/about'));
+const Editor = lazy(() => import('./pages/editor'));
 const Levels = lazy(() => import('./pages/levels'));
 const Play = lazy(() => import('./pages/play'));
 const Secrets = lazy(() => import('./pages/secrets'));
@@ -19,6 +20,7 @@ function App() {
                     <Router>
                         <Route path="/" component={Play} />
                         <Route path="/levels/:page?" component={Levels} />
+                        <Route path="/editor" component={Editor} />
                         <Route path="/about" component={About} />
                         <Route path="/secrets" component={Secrets} />
                         <Route default component={NotFound} />

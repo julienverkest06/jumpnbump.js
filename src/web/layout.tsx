@@ -107,6 +107,14 @@ export function Layout({
                                 </li>
                                 <li>
                                     <a
+                                        href="/editor"
+                                        className="bg-brainchild-primary hover:bg-brainchild-primary-hover border-1 text-black text-md md:text-sm text-center md:text-right font-bold px-3 py-1 md:px-2 md:py-0 flex-grow-0 w-auto md:w-25 cursor-pointer block uppercase"
+                                    >
+                                        {t.navEditor}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a
                                         href="/about"
                                         className="bg-brainchild-primary hover:bg-brainchild-primary-hover border-1 text-black text-md md:text-sm text-center md:text-right font-bold px-3 py-1 md:px-2 md:py-0 flex-grow-0 w-auto md:w-25 cursor-pointer block uppercase"
                                     >
