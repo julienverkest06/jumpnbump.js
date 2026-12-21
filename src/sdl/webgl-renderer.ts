@@ -128,6 +128,14 @@ function computePaletteBrightness(palette8Bit: Uint8ClampedArray): number {
     return sum / (240 * 3);
 }
 
+function computeFontBrightness(palette8Bit: Uint8ClampedArray): number {
+    let sum = 0;
+    for (let i = 240 * 3; i < 256 * 3; i++) {
+        sum += palette8Bit[i] ?? 0;
+    }
+    return sum / (16 * 3);
+}
+
 /**
  * Native WebGL2 (GLSL ES 3.00) renderer for Jump 'n Bump JS.
  *
@@ -151,6 +159,7 @@ export class WebGLRenderer implements GameRenderer {
     private paletteRGBA = new Uint8Array(256 * 4);
     private peakPaletteBrightness = 0;
     private fadeFactor = 1;
+    private fontFadeFactor = 1;
     private bloodMode = false;
     private bgMaskRG = new Uint8Array(SCREEN_WIDTH * SCREEN_HEIGHT * 2);
     private banMapR = new Uint8Array(22 * 17);
@@ -513,6 +522,10 @@ export class WebGLRenderer implements GameRenderer {
         this.fadeFactor =
             this.peakPaletteBrightness > 1 ? Math.min(1, Math.max(0, brightness / this.peakPaletteBrightness)) : 1;
 
+        // Sync HD menu font pulsing fade (palette entries 240..255)
+        const fontBrightness = computeFontBrightness(this.palette);
+        this.fontFadeFactor = Math.min(1, Math.max(0, fontBrightness / 112));
+
         // Detect bloodisthickerthanwater cheat from palette index 144 (crimson vs white/aqua)
         const r144 = this.palette[144 * 3] ?? 0;
         const g144 = this.palette[144 * 3 + 1] ?? 0;
@@ -784,6 +797,12 @@ export class WebGLRenderer implements GameRenderer {
             if (batch.count === 0) continue;
             const tex = this.hdSpriteTexMap.get(batch.gobName);
             if (!tex) continue;
+
+            const batchFade =
+                batch.gobName === 'font' && this.sceneMode === 'menu'
+                    ? Math.min(this.fadeFactor, this.fontFadeFactor)
+                    : this.fadeFactor;
+            gl.uniform1f(this.hdSpriteProgram.uFadeFactor, batchFade);
 
             gl.activeTexture(gl.TEXTURE0);
             gl.bindTexture(gl.TEXTURE_2D, tex);

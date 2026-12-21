@@ -27,6 +27,16 @@
             "cellHeight": 54,
             "padding": 3,
             "scale": 4
+        },
+        "font": {
+            "src": "font-hd.png",
+            "cols": 9,
+            "cellWidth": 54,
+            "cellHeight": 54,
+            "padding": 3,
+            "scale": 4
         }
-    }
+    },
+    "menuBg": "menu-bg.png",
+    "menuMask": "menu-mask.png"
 }
