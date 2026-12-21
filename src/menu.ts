@@ -2,7 +2,16 @@ import { JNB_MAX_PLAYERS, KEY, MOD, NUM, OBJ, OBJ_ANIM, SCREEN_WIDTH, SFX, SFX_F
 import { read_pcx } from './data';
 import { add_object, add_pob, draw_pobs } from './renderer';
 import { memset, rnd } from './c';
-import { draw_begin, draw_end, fillpalette, put_text, register_background, register_mask, setpalette } from './sdl/gfx';
+import {
+    draw_begin,
+    draw_end,
+    fillpalette,
+    gfx_set_scene_mode,
+    put_text,
+    register_background,
+    register_mask,
+    setpalette,
+} from './sdl/gfx';
 import { update_player_actions } from './sdl/input';
 import { addkey, intr_sysupdate, key_pressed } from './sdl/interrpt';
 import {
@@ -533,8 +542,8 @@ export async function menu() {
 
             update_objects();
 
-            draw_begin();
             if (update_count == 1) {
+                draw_begin();
                 await draw_pobs();
 
                 dj_mix();
@@ -579,8 +588,6 @@ export async function menu() {
                     } else {
                         cur_message++;
                         if (cur_message >= NUM_MESSAGES) cur_message -= NUM_MESSAGES;
-
-                        put_text(0, 200, 220, message[cur_message], 2);
                         fade_dir = 1;
                         fade_count = 0;
                     }
@@ -618,10 +625,8 @@ export async function menu() {
                 // Update the Font Text fade palette
                 put_text(0, 200, 220, message[cur_message], 2);
                 dj_mix();
-
-                // await draw_pobs(main_info.draw_page);
+                draw_end();
             }
-            draw_end();
 
             update_count--;
         }
@@ -657,8 +662,9 @@ async function menu_init() {
         menu_pal[(240 + c1) * 3 + 2] = c1 << 2;
     }
 
-    await register_background(menu_background, menu_pal);
-    await register_mask(menu_mask, menu_pal);
+    register_background(menu_background, menu_pal);
+    register_mask(menu_mask, menu_pal);
+    gfx_set_scene_mode('menu');
 
     for (c1 = 0; c1 < JNB_MAX_PLAYERS; c1++) {
         player[c1].enabled = false;

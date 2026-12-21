@@ -43,7 +43,7 @@ export function check_cheats() {
         const blood = [63, 32, 32, 53, 17, 17, 42, 7, 7, 28, 0, 0, 24, 0, 0, 19, 0, 0, 12, 0, 0, 7, 0, 0];
         const water = [63, 63, 63, 40, 53, 62, 19, 42, 60, 0, 33, 60, 3, 32, 46, 3, 26, 33, 3, 19, 21, 1, 8, 8];
 
-        const pal = new Uint8ClampedArray(32);
+        const pal = new Uint8ClampedArray(24);
 
         cheats.blood_is_thicker_than_water = !cheats.blood_is_thicker_than_water;
         if (cheats.blood_is_thicker_than_water) {
@@ -51,7 +51,7 @@ export function check_cheats() {
         } else {
             for (let i = 0; i < 24; i++) pal[i] = water[i];
         }
-        setpalette(144, 32, pal);
+        setpalette(144, 8, pal);
 
         clear();
     }

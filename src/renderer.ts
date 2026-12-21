@@ -10,14 +10,16 @@ import { Gob } from './assets';
 
 const mask_pic: Uint8ClampedArray | null = null;
 
+type ScoreEntry = {
+    x: number;
+    y: number;
+    image: number;
+    pob_data: Gob;
+};
+
 type Scores = {
     num_pobs: number;
-    pobs: {
-        x: number;
-        y: number;
-        image: number;
-        pob_data: Gob;
-    }[];
+    pobs: (ScoreEntry | undefined)[];
 };
 
 type Leftovers = {
@@ -114,14 +116,15 @@ export function add_pob(_page: number, x: number, y: number, image: number, pob_
     return 0;
 }
 
-export function add_score(_player: number, _position: number, x: number, y: number, image: number, pob_data: Gob) {
-    const pob = {
-        x: x,
-        y: y,
-        image: image,
-        pob_data: pob_data,
+export function add_score(player: number, position: number, x: number, y: number, image: number, pob_data: Gob) {
+    const slot = player * 2 + position;
+    scores.pobs[slot] = {
+        x,
+        y,
+        image,
+        pob_data,
     };
-    scores.pobs.push(pob);
+    scores.num_pobs = scores.pobs.filter(Boolean).length;
 }
 
 export function add_leftovers(_player: number, x: number, y: number, image: number, pob_data: Gob) {
@@ -165,15 +168,6 @@ export async function draw_pobs() {
     }
 }
 
-export function redraw_flies_background(page: number) {
-    for (let c2 = NUM.FLIES - 1; c2 >= 0; c2--) {
-        if (flies[c2].back_defined[page] == 1)
-            set_pixel(page, flies[c2].old_draw_x, flies[c2].old_draw_y, flies[c2].back[page]);
-        flies[c2].old_draw_x = flies[c2].x;
-        flies[c2].old_draw_y = flies[c2].y;
-    }
-}
-
 export function draw_leftovers(_page: number) {
     for (let c1 = leftovers.page.num_pobs - 1; c1 >= 0; c1--)
         put_pob(
@@ -188,8 +182,11 @@ export function draw_leftovers(_page: number) {
 }
 
 export function draw_score() {
-    for (let c1 = 0; c1 < scores.pobs.length; c1++)
-        put_pob(0, scores.pobs[c1].x, scores.pobs[c1].y, scores.pobs[c1].image, scores.pobs[c1].pob_data, 1, mask_pic);
+    for (let c1 = 0; c1 < scores.pobs.length; c1++) {
+        const entry = scores.pobs[c1];
+        if (!entry) continue;
+        put_pob(0, entry.x, entry.y, entry.image, entry.pob_data, 1, mask_pic);
+    }
 }
 
 function get_closest_player_to_point(x: number, y: number) {

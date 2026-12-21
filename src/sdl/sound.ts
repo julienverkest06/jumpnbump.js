@@ -6,6 +6,35 @@ import audioWorkletUrl from '@webtrack/mod/dist/mod-processor.js?url';
 import wasmUrl from '@webtrack/mod/dist/hxcmod_player.wasm?url';
 import context from '../context';
 
+export type AudioSettings = {
+    musicVolume: number; // 0..1
+    sfxVolume: number; // 0..1
+    muted: boolean;
+};
+
+const audioSettings: AudioSettings = {
+    musicVolume: 1,
+    sfxVolume: 1,
+    muted: false,
+};
+
+let lastModRawVolume = MAX_VOLUME;
+
+export function dj_get_audio_settings(): AudioSettings {
+    return { ...audioSettings };
+}
+
+export function dj_set_audio_settings(partial: Partial<AudioSettings>) {
+    Object.assign(audioSettings, partial);
+    dj_set_mod_volume(lastModRawVolume);
+}
+
+export function dj_toggle_mute(): boolean {
+    audioSettings.muted = !audioSettings.muted;
+    dj_set_mod_volume(lastModRawVolume);
+    return audioSettings.muted;
+}
+
 type SoundConfig = { loop: boolean; default_freq: number };
 const soundSettings: SoundConfig[] = [];
 const sounds: ArrayBuffer[] = [];
@@ -27,8 +56,9 @@ export function dj_set_sfx_channel_volume(channel_num: number, volume: number) {
         return;
     }
 
+    const effectiveScale = audioSettings.muted ? 0 : audioSettings.sfxVolume;
     for (const sfx of channels[channel_num]) {
-        sfx.setVolume(volume / MAX_VOLUME);
+        sfx.setVolume((volume / MAX_VOLUME) * effectiveScale);
     }
 }
 
@@ -40,7 +70,7 @@ export function dj_play_sfx(
     _delay: number,
     channel: number
 ) {
-    if (context.info.music_no_sound || context.info.no_sound) {
+    if (context.info.music_no_sound || context.info.no_sound || audioSettings.muted || audioSettings.sfxVolume <= 0) {
         return;
     }
 
@@ -52,11 +82,16 @@ export function dj_play_sfx(
     const sfx = new Smp({ src: sounds[sfx_num], bitDepth: '8', sampleRate: limitToWebSafeSampleRate(freq) });
     const settings = dj_get_sfx_settings(sfx_num);
     sfx.setLoop(settings.loop);
-    sfx.setVolume(volume / MAX_VOLUME);
+    sfx.setVolume((volume / MAX_VOLUME) * audioSettings.sfxVolume);
     sfx.play();
 
     if (channel !== -1) {
         channels[channel] = channels[channel] || [];
+        // Prevent unbounded accumulation on looping/reused channels
+        if (channels[channel].length >= 8) {
+            const oldest = channels[channel].shift();
+            oldest?.stop();
+        }
         channels[channel].push(sfx);
     }
 
@@ -106,6 +141,10 @@ export function dj_deinit() {
     window.removeEventListener('touchstart', handleUserGesture);
     window.removeEventListener('mousedown', handleUserGesture);
     window.removeEventListener('keydown', handleKeyboardUserGesture);
+    for (let ch = 0; ch < channels.length; ch++) {
+        dj_stop_sfx_channel(ch);
+    }
+    dj_stop();
 }
 
 export function dj_stop() {
@@ -125,6 +164,7 @@ export function dj_ready_mod(mod_type: MOD) {
 }
 
 export function dj_set_mod_volume(volume: number) {
+    lastModRawVolume = volume;
     if (context.info.no_sound) {
         return;
     }
@@ -133,7 +173,8 @@ export function dj_set_mod_volume(volume: number) {
     if (track === null) {
         return;
     }
-    track.setVolume(volume / MAX_VOLUME);
+    const scale = audioSettings.muted ? 0 : audioSettings.musicVolume;
+    track.setVolume((volume / MAX_VOLUME) * scale);
 }
 
 export function dj_set_sfx_volume(_volume: number) {}
@@ -148,6 +189,7 @@ export function dj_stop_sfx_channel(channel_num: number) {
     for (const sfx of channels[channel_num]) {
         sfx.stop();
     }
+    channels[channel_num] = [];
 }
 
 export function dj_load_sfx(filename: string, sfx_num: SFX) {

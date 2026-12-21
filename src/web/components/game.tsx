@@ -36,18 +36,25 @@ export default function Game({
             return;
         }
 
+        let disposed = false;
         const engine = new Engine(canvasRef.current);
         setEngine(engine);
         engine.init({ ...gameOptions, dat: datFile });
         engine.onStateChange((state) => {
-            setGameState(state);
+            if (!disposed) setGameState(state);
         });
-        engine.run();
         engine.onExit(() => {
+            if (disposed) return;
             setEngine(null);
             setDatFile(null);
             onExit();
         });
+        engine.run();
+
+        return () => {
+            disposed = true;
+            engine.stop();
+        };
     }, [datFile, setEngine, setDatFile]);
 
     return (

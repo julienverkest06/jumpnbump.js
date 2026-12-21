@@ -20,7 +20,7 @@ const shortcuts = [
 const controls = [
     {
         keys: '←, ↑, →',
-        description: 'To steer Dot',
+        description: 'To steer Dott',
     },
     {
         keys: 'A, W, D',
@@ -39,7 +39,7 @@ const controls = [
 const toggleAi = [
     {
         keys: '1',
-        description: 'Toggle ai for Dot',
+        description: 'Toggle ai for Dott',
     },
     {
         keys: '2',
@@ -63,19 +63,11 @@ export function GameInfoOverlay() {
         }
     };
 
-    const toggleDialog = (e?: unknown) => {
-        if (e instanceof KeyboardEvent && e.key !== 'enter') return;
-
+    const toggleDialog = () => {
         if (dialogRef.current && !dialogRef.current.open) {
             dialogRef.current.showModal();
         } else if (dialogRef.current) {
             dialogRef.current.close();
-        }
-    };
-
-    const onButtonKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Enter') {
-            dismissDialog();
         }
     };
 
@@ -134,19 +126,19 @@ export function GameInfoOverlay() {
                     </tbody>
                 </table>
                 <button
+                    type="button"
                     className="absolute top-0 right-0 p-2 cursor-pointer bg-transparent border-none outline-1 outline-black -outline-offset-1 text-black transition-all duration-200 ease-in-out hover:outline-offset-[-3px] hover:outline-[3px] active:outline-offset-[-3px] active:outline-[3px] active:bg-black active:text-white focus:outline-[3px] focus:outline-offset-[-3px]"
                     onClick={dismissDialog}
-                    onKeyDown={onButtonKeyDown}
                     aria-label="Close Controls & Shortcuts Overlay"
                 >
                     <Close className="w-6 h-6" />
                 </button>
             </dialog>
             <button
+                type="button"
                 className="fixed bottom-4 right-4 cursor-pointer p-2 bg-transparent text-[1.2rem] w-8 h-8 text-center leading-none m-0 outline-1 outline-white -outline-offset-1 text-white transition-all duration-200 ease-in-out hover:outline-offset-[-3px] hover:outline-[3px] active:outline-offset-[-3px] active:outline-[3px] active:bg-white active:text-black"
                 aria-label="Toggle Controls & Shortcuts Overlay"
                 onClick={toggleDialog}
-                onKeyDown={toggleDialog}
             >
                 ?
             </button>

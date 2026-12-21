@@ -1,186 +1,239 @@
-import crc32 from 'crc/calculators/crc32';
+import type { Gob } from '../assets';
+import {
+    DEFAULT_VISUAL_OPTIONS,
+    type GameRenderer,
+    type SceneMode,
+    type SpritePayload,
+    type VisualOptions,
+} from './renderer-interface';
 
-type Sprite = {
-    key: string;
-    width: number;
-    height: number;
-    data: Uint8ClampedArray;
-    alphaColor?: number;
-};
+export type Sprite = SpritePayload;
 
-type PositionedSprite = Sprite & {
+type DrawObject = {
     x: number;
     y: number;
+    sprite: SpritePayload;
 };
 
-class PalettedCache {
-    cache: Record<string, Record<string, ImageData>> = {};
-    paletteKey: string = '';
-
-    updatePaletteKey(key: string) {
-        this.paletteKey = key;
-    }
-
-    purgeForKey(key: string) {
-        delete this.cache[key];
-    }
-
-    get(key: string): ImageData | undefined {
-        return this.cache[key]?.[this.paletteKey];
-    }
-
-    set(key: string, data: ImageData) {
-        if (!this.cache[key]) {
-            this.cache[key] = {};
-        }
-
-        this.cache[key][this.paletteKey] = data;
-    }
-}
-
-const findBestAlphaColor = (data: Uint8ClampedArray): number => {
-    const colorUsed: Record<number, number> = {};
-    for (let i = 0; i < data.length; i++) {
-        const color = data[i];
-        colorUsed[color] = 1;
-    }
-    for (let i = 0; i < 256; i++) {
-        if (!colorUsed[i]) {
-            return i;
-        }
-    }
-    // fallback to 0
-    return 0;
-};
-
-type MaskExtractData = {
-    data: Uint8ClampedArray;
-    alphaColor: number;
-};
-
-function extractMaskFromBackground(background: Uint8ClampedArray, mask: Uint8ClampedArray): MaskExtractData {
-    const maskData = Uint8ClampedArray.from(mask);
-    const alphaColor = findBestAlphaColor(background);
-    for (let i = 0; i < mask.length; i++) {
-        if (maskData[i] > 0) {
-            maskData[i] = background[i];
-        } else {
-            maskData[i] = alphaColor;
-        }
-    }
-
-    return {
-        data: maskData,
-        alphaColor,
-    };
-}
-
-export class PalettedRenderer {
-    imageCache: PalettedCache = new PalettedCache();
-    width: number;
-    height: number;
-    background: Sprite;
-    mask: Sprite;
-    currentObjects: PositionedSprite[];
+/**
+ * Optimized Canvas 2D renderer (used as automatic fallback when WebGL2 is unavailable
+ * and in headless/unit tests).
+ *
+ * Improvements over the legacy implementation:
+ * - Zero PalettedCache memory leaks during palette fades (direct LUT Uint32Array lookup).
+ * - Exact `width * height` indexed background/mask buffers (instead of `width * height * 3`).
+ * - Respects `useMask` (4 layers: background -> masked sprites -> foreground mask -> overlay text).
+ * - Reuses a single ImageData + Uint32Array backing buffer with zero per-frame allocations.
+ */
+export class PalettedRenderer implements GameRenderer {
+    readonly width: number;
+    readonly height: number;
     palette: Uint8ClampedArray;
+    private paletteRGBA32: Uint32Array;
+    private backgroundData: Uint8ClampedArray;
+    private maskData: Uint8ClampedArray;
+    private maskedObjects: DrawObject[] = [];
+    private overlayObjects: DrawObject[] = [];
+    private frameBuffer: Uint8ClampedArray<ArrayBuffer>;
+    private frameBuffer32: Uint32Array;
+    private cachedImageData: ImageData | null = null;
+    private ctx2d: CanvasRenderingContext2D | null = null;
+    private visualOptions: VisualOptions = { ...DEFAULT_VISUAL_OPTIONS };
+    private shakeIntensity = 0;
 
     constructor(width: number, height: number) {
         this.width = width;
         this.height = height;
         this.palette = new Uint8ClampedArray(256 * 3);
-        this.currentObjects = [];
-        this.background = {
-            key: 'background',
-            data: new Uint8ClampedArray(width * height * 3),
-            width: this.width,
-            height: this.height,
-        };
-        this.mask = {
-            key: 'mask',
-            data: new Uint8ClampedArray(width * height * 3),
-            width: this.width,
-            height: this.height,
-            alphaColor: 0,
-        };
+        this.paletteRGBA32 = new Uint32Array(256);
+        this.backgroundData = new Uint8ClampedArray(width * height);
+        this.maskData = new Uint8ClampedArray(width * height);
+        this.frameBuffer = new Uint8ClampedArray(width * height * 4);
+        this.frameBuffer32 = new Uint32Array(this.frameBuffer.buffer);
+        this.rebuildPaletteLUT();
+    }
+
+    getBackendName(): 'canvas2d' {
+        return 'canvas2d';
+    }
+
+    init(canvas: HTMLCanvasElement): void {
+        canvas.width = this.width;
+        canvas.height = this.height;
+        const context = canvas.getContext('2d');
+        if (!context) {
+            throw new Error('Failed to acquire 2D rendering context');
+        }
+        this.ctx2d = context;
+        this.cachedImageData = null;
+    }
+
+    private rebuildPaletteLUT(): void {
+        for (let i = 0; i < 256; i++) {
+            const r = this.palette[i * 3] ?? 0;
+            const g = this.palette[i * 3 + 1] ?? 0;
+            const b = this.palette[i * 3 + 2] ?? 0;
+            // Little-endian ABGR layout matching Uint8ClampedArray [R, G, B, 255]
+            this.paletteRGBA32[i] = (0xff << 24) | (b << 16) | (g << 8) | r;
+        }
     }
 
     setPalette(palette: Uint8ClampedArray): void {
-        this.palette = palette;
-        this.imageCache.updatePaletteKey(
-            crc32(new Uint8Array(palette.buffer, palette.byteOffset, palette.byteLength)).toString(16)
-        );
+        const len = Math.min(palette.length, 256 * 3);
+        this.palette.set(palette.subarray(0, len));
+        this.rebuildPaletteLUT();
     }
 
     registerBackground(background: Uint8ClampedArray): void {
-        this.imageCache.purgeForKey(this.background.key);
-        this.background.data = background;
-        const image = this.#renderPixels(background, this.width, this.height);
-        this.imageCache.set(this.background.key, image);
+        const len = Math.min(background.length, this.width * this.height);
+        this.backgroundData.fill(0);
+        this.backgroundData.set(background.subarray(0, len));
     }
 
     registerMask(mask: Uint8ClampedArray): void {
-        this.imageCache.purgeForKey(this.mask.key);
-        const extractData = extractMaskFromBackground(this.background.data, mask);
-        this.mask.data = extractData.data;
-        this.mask.alphaColor = extractData.alphaColor;
-        const image = this.#renderPixels(this.mask.data, this.width, this.height, this.mask.alphaColor);
-        this.imageCache.set(this.mask.key, image);
+        const len = Math.min(mask.length, this.width * this.height);
+        this.maskData.fill(0);
+        this.maskData.set(mask.subarray(0, len));
     }
 
-    getImage({ key, data, width, height, alphaColor }: Sprite): ImageData {
-        const cached = this.imageCache.get(key);
-        if (cached) {
-            return cached;
+    registerGobAtlas(_gobs: Gob[]): void {
+        // Canvas 2D reads directly from sprite payloads
+    }
+
+    setCollisionMap(_banMap: number[][]): void {
+        // Water shader is WebGL2-only
+    }
+
+    setSceneMode(_mode: SceneMode): void {
+        // Scene-scoped GPU shaders are WebGL2-only
+    }
+
+    beginFrame(): void {
+        this.maskedObjects.length = 0;
+        this.overlayObjects.length = 0;
+    }
+
+    putObject(x: number, y: number, sprite: SpritePayload): void {
+        this.drawSprite(x, y, sprite);
+    }
+
+    drawSprite(x: number, y: number, sprite: SpritePayload): void {
+        const cmd: DrawObject = { x: Math.trunc(x), y: Math.trunc(y), sprite };
+        if (sprite.useMask === false) {
+            this.overlayObjects.push(cmd);
+        } else {
+            this.maskedObjects.push(cmd);
         }
-        const rendered = this.#renderPixels(data, width, height, alphaColor);
-        this.imageCache.set(key, rendered);
-        return rendered;
     }
 
-    putObject(x: number, y: number, sprite: Sprite): void {
-        this.currentObjects.push({ x, y, ...sprite });
-        const rendered = this.getImage(sprite);
-        this.imageCache.set(sprite.key, rendered);
+    drawPixel(x: number, y: number, colorIndex: number): void {
+        this.maskedObjects.push({
+            x: Math.trunc(x),
+            y: Math.trunc(y),
+            sprite: {
+                key: `pixel_${colorIndex}`,
+                data: Uint8ClampedArray.from([colorIndex]),
+                width: 1,
+                height: 1,
+                opaqueZero: true,
+                useMask: true,
+            },
+        });
     }
 
-    #renderPixels(pixels: Uint8ClampedArray, width: number, height: number, alphaColor?: number): ImageData {
-        const data = new Uint8ClampedArray(width * height * 4);
-        for (let i = 0; i < pixels.length; i++) {
-            const colorIndex = pixels[i] * 3;
-            data[i * 4] = this.palette[colorIndex];
-            data[i * 4 + 1] = this.palette[colorIndex + 1];
-            data[i * 4 + 2] = this.palette[colorIndex + 2];
-            data[i * 4 + 3] = alphaColor === pixels[i] ? 0 : 255;
+    private blitSprite({ x, y, sprite }: DrawObject): void {
+        const { data, width: sw, height: sh, alphaColor, opaqueZero } = sprite;
+        const skipColor = opaqueZero ? -1 : (alphaColor ?? -1);
+        const startY = Math.max(0, -y);
+        const endY = Math.min(sh, this.height - y);
+        const startX = Math.max(0, -x);
+        const endX = Math.min(sw, this.width - x);
+
+        for (let sy = startY; sy < endY; sy++) {
+            const dstRow = (y + sy) * this.width + x;
+            const srcRow = sy * sw;
+            for (let sx = startX; sx < endX; sx++) {
+                const idx = data[srcRow + sx];
+                if (idx === skipColor) continue;
+                this.frameBuffer32[dstRow + sx] = this.paletteRGBA32[idx];
+            }
         }
-        return new ImageData(data, width, height);
     }
 
     render(): ImageData {
-        const background = this.getImage(this.background);
-        const currentFrame = Uint8ClampedArray.from(background.data);
-        const spritesToRender = [...this.currentObjects, { x: 0, y: 0, ...this.mask }];
-        for (let object of spritesToRender) {
-            const image = this.getImage(object);
-            const { x, y, width } = object;
-            for (let i = 0; i < image.data.length; i += 4) {
-                const xIndex = (i / 4) % width;
-                const yIndex = Math.floor(i / 4 / width);
-                const xPos = x + (xIndex % width);
-                const yPos = y + yIndex;
-                if (xPos < 0 || xPos >= this.width || yPos < 0 || yPos >= this.height) {
-                    continue;
-                }
-                const index = (yPos * this.width + xPos) * 4;
-                if (image.data[i + 3] === 0) {
-                    continue;
-                }
-                currentFrame[index] = image.data[i];
-                currentFrame[index + 1] = image.data[i + 1];
-                currentFrame[index + 2] = image.data[i + 2];
-                currentFrame[index + 3] = image.data[i + 3];
+        const total = this.width * this.height;
+        const lut = this.paletteRGBA32;
+        const bg = this.backgroundData;
+        const mask = this.maskData;
+        const dst = this.frameBuffer32;
+
+        // 1. Background pass
+        for (let i = 0; i < total; i++) {
+            dst[i] = lut[bg[i]];
+        }
+
+        // 2. Masked sprites pass (leftovers, rabbits, objects, scores, flies)
+        for (let i = 0; i < this.maskedObjects.length; i++) {
+            this.blitSprite(this.maskedObjects[i]);
+        }
+
+        // 3. Foreground occlusion mask pass (mask.pcx / menumask.pcx)
+        for (let i = 0; i < total; i++) {
+            if (mask[i] > 0) {
+                dst[i] = lut[bg[i]];
             }
         }
-        this.currentObjects = [];
-        return new ImageData(currentFrame, this.width, this.height);
+
+        // 4. Unmasked overlay pass (put_text / HUD)
+        for (let i = 0; i < this.overlayObjects.length; i++) {
+            this.blitSprite(this.overlayObjects[i]);
+        }
+
+        this.maskedObjects.length = 0;
+        this.overlayObjects.length = 0;
+
+        if (!this.cachedImageData) {
+            this.cachedImageData = new ImageData(this.frameBuffer, this.width, this.height);
+        }
+        return this.cachedImageData;
+    }
+
+    endFrame(): void {
+        if (!this.ctx2d) return;
+        const img = this.render();
+        if (this.shakeIntensity > 0.05 && this.visualOptions.screenShake) {
+            const dx = Math.round((Math.random() - 0.5) * 2 * this.shakeIntensity);
+            const dy = Math.round((Math.random() - 0.5) * 2 * this.shakeIntensity);
+            this.ctx2d.putImageData(img, dx, dy);
+            this.shakeIntensity *= 0.82;
+        } else {
+            this.shakeIntensity = 0;
+            this.ctx2d.putImageData(img, 0, 0);
+        }
+    }
+
+    resize(_cssWidth: number, _cssHeight: number, _dpr: number): void {
+        // Canvas 2D keeps native 400x256 backing store
+    }
+
+    setVisualOptions(options: Partial<VisualOptions>): void {
+        this.visualOptions = { ...this.visualOptions, ...options };
+    }
+
+    getVisualOptions(): VisualOptions {
+        return { ...this.visualOptions };
+    }
+
+    triggerScreenShake(intensity: number): void {
+        if (this.visualOptions.screenShake) {
+            this.shakeIntensity = Math.min(6, Math.max(this.shakeIntensity, intensity));
+        }
+    }
+
+    dispose(): void {
+        this.maskedObjects.length = 0;
+        this.overlayObjects.length = 0;
+        this.ctx2d = null;
+        this.cachedImageData = null;
     }
 }

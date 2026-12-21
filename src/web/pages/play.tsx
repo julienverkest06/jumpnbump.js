@@ -104,6 +104,7 @@ const playPageMeta: PageMeta = {
 };
 
 function LevelPreview({ level }: { level: Level }) {
+    const imgSrc = level.imageUrl.startsWith('/') ? level.imageUrl : `/levels/${level.imageUrl}`;
     return (
         <div>
             <div className="relative aspect-[400/256] bg-gray-200">
@@ -111,7 +112,7 @@ function LevelPreview({ level }: { level: Level }) {
                 <img
                     key={level.imageUrl}
                     className="relative w-full h-full"
-                    src={`/levels/${level.imageUrl}`}
+                    src={imgSrc}
                     alt={`Preview of the level ${level.name}`}
                 />
             </div>

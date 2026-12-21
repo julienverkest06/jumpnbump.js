@@ -2,6 +2,7 @@ import { player_anims } from './animation';
 import { rnd, toShort } from './c';
 import { add_object, add_score } from './renderer';
 import { dj_play_sfx } from './sdl/sound';
+import { gfx_trigger_screen_shake } from './sdl/gfx';
 import { JNB_END_SCORE, MOVEMENT, OBJ, SFX, SFX_FREQ } from './constants';
 import ctx from './context';
 import { get_gob } from './assets';
@@ -134,6 +135,7 @@ function processKillPacket(pkt: KillPacket) {
                 );
         }
         dj_play_sfx(SFX.DEATH, toShort(SFX_FREQ.DEATH + rnd(2000) - 1000), 64, 0, 0, -1);
+        gfx_trigger_screen_shake(3.0);
         player[c1].bumps++;
         if (player[c1].bumps >= JNB_END_SCORE) {
             // endscore_reached = 1;

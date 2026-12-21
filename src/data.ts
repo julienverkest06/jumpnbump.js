@@ -1,162 +1,39 @@
-import { toShort } from './c';
-import { BAN } from './constants';
-import { Gob, GobName } from './assets';
+import type { Gob } from './assets';
+import { DatArchive, parseDatArchive } from './engine/dat-loader';
 
-let datafile_buffer: Uint8Array = new Uint8Array(0);
-let datafile_index: Record<string, FileRef> = {};
+let currentArchive: DatArchive | null = null;
 
-const PIXEL_WIDTH = 400;
-const PIXEL_HEIGHT = 256;
-const PALETTE_256_SIZE = 768;
-
-type FileRef = {
-    offset: number;
-    len: number;
-};
-
-const flip = false;
-
-function read_dat_index(): Record<string, FileRef> {
-    const dat_index: Record<string, FileRef> = {};
-
-    let ptr = 0;
-    const num_files_contained = read_four_byte_int(ptr);
-    ptr += 4;
-
-    for (let file_number = 0; file_number < num_files_contained; file_number++) {
-        const file_name = String.fromCharCode(...datafile_buffer.subarray(ptr, ptr + 12)).replace(/[^\x20-\xFF]/g, '');
-        ptr += 12;
-        const file_offset = read_four_byte_int(ptr);
-        ptr += 4;
-        const file_len = read_four_byte_int(ptr);
-        ptr += 4;
-        dat_index[file_name.toUpperCase()] = {
-            offset: file_offset,
-            len: file_len,
-        };
+function requireArchive(): DatArchive {
+    if (!currentArchive) {
+        throw new Error('No .dat archive has been loaded');
     }
-
-    return dat_index;
-}
-
-function read_four_byte_int(ptr: number): number {
-    return (
-        (datafile_buffer[ptr + 0] << 0) +
-        (datafile_buffer[ptr + 1] << 8) +
-        (datafile_buffer[ptr + 2] << 16) +
-        (datafile_buffer[ptr + 3] << 24)
-    );
+    return currentArchive;
 }
 
 export function preread_datafile(file: ArrayBuffer) {
-    datafile_buffer = new Uint8Array(file);
-    datafile_index = read_dat_index();
+    currentArchive = parseDatArchive(file);
 }
 
 export function dat_open(requested_file_name: string): number {
-    const offset = datafile_index[requested_file_name.toUpperCase()].offset;
-    if (offset == null) {
-        throw 'Could not find index for ' + requested_file_name;
-    }
-    return offset;
+    return requireArchive().getEntry(requested_file_name).offset;
 }
 
 export function dat_filelen(requested_file_name: string): number {
-    const file_len = datafile_index[requested_file_name.toUpperCase()].len;
-    if (file_len == null) {
-        throw 'Could not find file length for ' + requested_file_name;
-    }
-    return file_len;
+    return requireArchive().getEntry(requested_file_name).len;
 }
 
 export function read_pcx(filename: string, pal: Uint8ClampedArray | null): Uint8ClampedArray {
-    let handle = dat_open(filename);
-    handle += 128; //Assume header says PCX_256_COLORS (8 bits per pixel, 1 plane)
-    const buf_len = PIXEL_WIDTH * PIXEL_HEIGHT;
-    const colormap = new Uint8ClampedArray(PIXEL_WIDTH * PIXEL_HEIGHT);
-    let ofs = 0;
-    while (ofs < buf_len) {
-        let a = datafile_buffer[handle++];
-        if ((a & 0xc0) == 0xc0) {
-            const b = datafile_buffer[handle++];
-            a &= 0x3f;
-            for (let runIdx = 0; runIdx < a && ofs < buf_len; runIdx++) colormap[ofs++] = b;
-        } else {
-            colormap[ofs++] = a;
-        }
-    }
-    handle++;
-    if (pal && pal.length === PALETTE_256_SIZE) {
-        for (let c1 = 0; c1 < PALETTE_256_SIZE; c1++) {
-            pal[c1] = datafile_buffer[handle++] >> 2;
-        }
-    }
-
-    return colormap;
+    return requireArchive().readPcx(filename, pal);
 }
 
 export function read_data(filename: string): Uint8Array {
-    const handle = dat_open(filename);
-    const len = dat_filelen(filename);
-    return datafile_buffer.subarray(handle, handle + len);
+    return requireArchive().readRaw(filename);
 }
 
 export function read_gob(filename: string): Gob {
-    const handle = dat_open(filename);
-    const len = dat_filelen(filename);
-    const gob_data = datafile_buffer.subarray(handle, handle + len);
-
-    const gob = new Gob();
-    gob.name = filename.replace('.gob', '') as GobName;
-    gob.num_images = gob_data[0] + (gob_data[1] << 8);
-
-    for (let i = 0; i < gob.num_images; i++) {
-        let offset =
-            gob_data[i * 4 + 2] +
-            (gob_data[i * 4 + 3] << 8) +
-            (gob_data[i * 4 + 4] << 16) +
-            (gob_data[i * 4 + 5] << 24);
-
-        gob.width[i] = toShort(gob_data[offset] + (gob_data[offset + 1] << 8));
-        offset += 2;
-        gob.height[i] = toShort(gob_data[offset] + (gob_data[offset + 1] << 8));
-        offset += 2;
-        gob.hs_x[i] = toShort(gob_data[offset] + (gob_data[offset + 1] << 8));
-        offset += 2;
-        gob.hs_y[i] = toShort(gob_data[offset] + (gob_data[offset + 1] << 8));
-        offset += 2;
-
-        let image_size = gob.width[i] * gob.height[i];
-        gob.orig_data[i] = Uint8ClampedArray.from(gob_data.subarray(offset, offset + image_size));
-        gob.data[i] = gob.orig_data[i];
-    }
-
-    return gob;
+    return requireArchive().readGob(filename);
 }
 
-export function read_level() {
-    let handle = dat_open('levelmap.txt');
-    let fileEndIndex = dat_filelen('levelmap.txt') + handle;
-    const new_map: number[][] = Array.from({ length: 17 }, () => Array.from({ length: 22 }, () => 1));
-
-    for (let c1 = 0; c1 < 16; c1++) {
-        for (let c2 = 0; c2 < 22; c2++) {
-            let chr: number = 1;
-
-            while (handle < fileEndIndex) {
-                chr = datafile_buffer[handle++] - '0'.charCodeAt(0);
-                if (chr >= 0 && chr <= 4) break;
-            }
-
-            if (flip) new_map[c1][21 - c2] = chr;
-            else new_map[c1][c2] = chr;
-        }
-    }
-
-    for (let c2 = 0; c2 < 22; c2++) {
-        if (!new_map[16]) new_map[16] = [];
-        new_map[16][c2] = BAN.SOLID;
-    }
-
-    return new_map;
+export function read_level(): number[][] {
+    return requireArchive().readLevelMap();
 }

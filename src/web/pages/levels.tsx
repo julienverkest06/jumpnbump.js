@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo } from 'preact/hooks';
 import { Card } from '../components/card';
 import { Layout } from '../layout';
 import { useLocation, useRoute } from 'preact-iso';
@@ -66,10 +66,23 @@ export default function Levels() {
         params: { page },
     } = useRoute();
     const searchQuery = query.search || '';
-    const [currentPage, setCurrentPage] = useState(page ? parseInt(page) : 1);
-    const [filteredLevels, setFilteredLevels] = useState(allLevels);
-    const [levelsToShow, setLevelsToShow] = useState(filteredLevels);
-    const [numberOfPages, setNumberOfPages] = useState(Math.ceil(filteredLevels.length / levelsPerPage));
+
+    const filteredLevels = useMemo(() => {
+        if (searchQuery.length > 2) {
+            return allLevels.filter((level) => matchesNameOrAuthor(level, searchQuery));
+        }
+        return allLevels;
+    }, [allLevels, searchQuery]);
+
+    const numberOfPages = Math.ceil(filteredLevels.length / levelsPerPage) || 1;
+    const rawPage = page ? parseInt(page, 10) : 1;
+    const parsedPage = Number.isInteger(rawPage) ? rawPage : 1;
+    const currentPage = Math.min(Math.max(parsedPage, 1), numberOfPages);
+
+    const levelsToShow = useMemo(
+        () => filteredLevels.slice((currentPage - 1) * levelsPerPage, currentPage * levelsPerPage),
+        [filteredLevels, currentPage, levelsPerPage]
+    );
 
     const pageTitle =
         currentPage > 1 && !searchQuery
@@ -90,39 +103,12 @@ export default function Levels() {
     });
 
     useEffect(() => {
-        // Parse page number
-        let pageNumber = page ? Math.abs(parseInt(page)) : 1;
-        pageNumber = Number.isInteger(pageNumber) ? pageNumber : 1;
-        let nextFilteredLevels = allLevels;
-
-        // Handle invalid page numbers
-        if (pageNumber < 1) {
+        if (parsedPage < 1) {
             route(`/levels/1${searchQuery ? `?search=${searchQuery}` : ''}`, true);
-            return;
+        } else if (parsedPage > numberOfPages) {
+            route(`/levels/${numberOfPages}${searchQuery ? `?search=${searchQuery}` : ''}`, true);
         }
-
-        // Filter levels based on search
-        if (searchQuery.length > 2) {
-            nextFilteredLevels = allLevels.filter((level) => matchesNameOrAuthor(level, searchQuery));
-        } else if (filteredLevels.length !== allLevels.length) {
-            nextFilteredLevels = allLevels;
-        }
-
-        // Calculate number of pages
-        const nextNumberOfPages = Math.ceil(nextFilteredLevels.length / levelsPerPage) || 1;
-
-        // Handle page number exceeding available pages
-        if (pageNumber > nextNumberOfPages) {
-            route(`/levels/${nextNumberOfPages}${searchQuery ? `?search=${searchQuery}` : ''}`, true);
-            return;
-        }
-
-        // Update state
-        setCurrentPage(pageNumber);
-        setFilteredLevels(nextFilteredLevels);
-        setLevelsToShow(nextFilteredLevels.slice((pageNumber - 1) * levelsPerPage, pageNumber * levelsPerPage));
-        setNumberOfPages(nextNumberOfPages);
-    }, [page, searchQuery]);
+    }, [parsedPage, numberOfPages, searchQuery, route]);
 
     const onSearchQueryInput = (e: JSX.TargetedEvent<HTMLInputElement>) => {
         const newSearchQuery = e.currentTarget.value;
@@ -164,7 +150,7 @@ export default function Levels() {
                             value={currentPage}
                         >
                             {Array.from({ length: numberOfPages }, (_, i) => (
-                                <option value={i + 1}>
+                                <option key={i + 1} value={i + 1}>
                                     Page {i + 1} of {numberOfPages}
                                 </option>
                             ))}
@@ -206,7 +192,7 @@ export default function Levels() {
                                 <a
                                     href={`/levels/${level.datFile}`}
                                     className="text-brainchild-secondary text-sm md:text-xs font-bold mt-1"
-                                    download={`${level.datFile}.dat`}
+                                    download={level.datFile}
                                     target="_blank"
                                 >
                                     Download

@@ -1,22 +1,72 @@
 import { assert } from '../c';
-import { get_gob, Gob } from '../assets';
-import { PalettedRenderer } from './paletted-renderer';
+import { get_gob, type Gob } from '../assets';
 import { PALETTE_256_SIZE, SCREEN_HEIGHT, SCREEN_WIDTH } from '../constants';
+import { PalettedRenderer } from './paletted-renderer';
+import {
+    DEFAULT_VISUAL_OPTIONS,
+    type GameRenderer,
+    type SceneMode,
+    type VisualOptions,
+    vga6To8,
+} from './renderer-interface';
 
 let drawing_enable = 0;
 
 const font_text_chars = '!"\'(),-./0123456789:;@ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz~äâÄÂöÖ';
 
-let ctx: CanvasRenderingContext2D;
-let renderer: PalettedRenderer;
+type RendererFactory = (canvas: HTMLCanvasElement, options: VisualOptions) => GameRenderer;
+
+let renderer: GameRenderer = new PalettedRenderer(SCREEN_WIDTH, SCREEN_HEIGHT);
+let currentVisualOptions: VisualOptions = { ...DEFAULT_VISUAL_OPTIONS };
+let rendererFactory: RendererFactory | null = null;
+
+export function set_renderer_factory(factory: RendererFactory | null) {
+    rendererFactory = factory;
+}
+
+export function get_active_renderer(): GameRenderer {
+    return renderer;
+}
+
+export function gfx_set_visual_options(options: Partial<VisualOptions>) {
+    currentVisualOptions = { ...currentVisualOptions, ...options };
+    renderer.setVisualOptions(currentVisualOptions);
+}
+
+export function gfx_get_visual_options(): VisualOptions {
+    return { ...currentVisualOptions };
+}
+
+export function gfx_set_scene_mode(mode: SceneMode) {
+    renderer.setSceneMode(mode);
+}
+
+export function gfx_set_collision_map(banMap: number[][]) {
+    renderer.setCollisionMap(banMap);
+}
+
+export function gfx_register_gob_atlas(gobs: Gob[]) {
+    renderer.registerGobAtlas(gobs);
+}
+
+export function gfx_trigger_screen_shake(intensity: number) {
+    renderer.triggerScreenShake(intensity);
+}
 
 export function gfx_init(canvas: HTMLCanvasElement) {
-    const context2d = canvas.getContext('2d');
-    if (!context2d) {
-        throw new Error('Failed to acquire 2D rendering context');
+    renderer.dispose();
+    if (rendererFactory) {
+        renderer = rendererFactory(canvas, currentVisualOptions);
+    } else {
+        const fallback = new PalettedRenderer(SCREEN_WIDTH, SCREEN_HEIGHT);
+        fallback.init(canvas);
+        fallback.setVisualOptions(currentVisualOptions);
+        renderer = fallback;
     }
-    ctx = context2d;
-    renderer = new PalettedRenderer(SCREEN_WIDTH, SCREEN_HEIGHT);
+}
+
+export function gfx_dispose() {
+    renderer.dispose();
 }
 
 export function pob_width(image: number, gob: Gob) {
@@ -40,13 +90,7 @@ export function get_pixel(_page: number, _x: number, _y: number): number {
 }
 
 export function set_pixel(_page: number, x: number, y: number, color: number) {
-    renderer.putObject(x, y, {
-        key: 'fly',
-        data: Uint8ClampedArray.from([color, color, color]),
-        height: 1,
-        width: 1,
-    });
-    return;
+    renderer.drawPixel(x, y, color);
 }
 
 export function put_pob(
@@ -55,30 +99,37 @@ export function put_pob(
     y: number,
     image: number,
     gob: Gob,
-    _use_mask: number,
+    use_mask: number,
     _mask_pic: Uint8ClampedArray | null
 ) {
-    // assert(drawing_enable == 1);
     assert(gob);
     assert(image >= 0);
     assert(image < gob.num_images);
 
     const sprite = {
         key: `${gob.name}_${image}`,
+        gobName: gob.name,
+        imageIndex: image,
         data: gob.data[image],
         height: gob.height[image],
         width: gob.width[image],
         alphaColor: 0,
+        useMask: use_mask === 1,
     };
 
     const hs_x = gob.hs_x[image];
     const hs_y = gob.hs_y[image];
-    renderer.putObject(x - hs_x, y - hs_y, sprite);
-    return;
+    renderer.drawSprite(x - hs_x, y - hs_y, sprite);
 }
 
-export function register_background(pixels: Uint8ClampedArray, pal: Uint8ClampedArray) {
-    renderer.setPalette(pal);
+export function register_background(pixels: Uint8ClampedArray, pal6Bit: Uint8ClampedArray) {
+    // Convert 6-bit VGA palette from PCX to 8-bit before passing to renderer
+    const pal8Bit = new Uint8ClampedArray(PALETTE_256_SIZE);
+    const len = Math.min(pal6Bit.length, PALETTE_256_SIZE);
+    for (let i = 0; i < len; i++) {
+        pal8Bit[i] = vga6To8(pal6Bit[i]);
+    }
+    renderer.setPalette(pal8Bit);
     renderer.registerBackground(pixels);
 }
 
@@ -89,29 +140,35 @@ export function register_mask(pixels: Uint8ClampedArray, _pal: Uint8ClampedArray
 export function setpalette(index: number, count: number, palette: Uint8ClampedArray) {
     const newPal = Uint8ClampedArray.from(renderer.palette);
     for (let i = 0; i < count; i++) {
-        newPal[(i + index) * 3] = palette[i * 3] << 2;
-        newPal[(i + index) * 3 + 1] = palette[i * 3 + 1] << 2;
-        newPal[(i + index) * 3 + 2] = palette[i * 3 + 2] << 2;
+        const dest = (i + index) * 3;
+        if (dest + 2 >= PALETTE_256_SIZE) break;
+        newPal[dest] = vga6To8(palette[i * 3] ?? 0);
+        newPal[dest + 1] = vga6To8(palette[i * 3 + 1] ?? 0);
+        newPal[dest + 2] = vga6To8(palette[i * 3 + 2] ?? 0);
     }
     renderer.setPalette(newPal);
 }
 
 export function fillpalette(red: number, green: number, blue: number) {
     const newPal = new Uint8ClampedArray(PALETTE_256_SIZE);
+    const r = vga6To8(red);
+    const g = vga6To8(green);
+    const b = vga6To8(blue);
     for (let i = 0; i < newPal.length; i += 3) {
-        newPal[i * 3] = red << 2;
-        newPal[i * 3 + 1] = green << 2;
-        newPal[i * 3 + 2] = blue << 2;
+        newPal[i] = r;
+        newPal[i + 1] = g;
+        newPal[i + 2] = b;
     }
     renderer.setPalette(newPal);
 }
 
 export function draw_begin() {
     drawing_enable = 1;
+    renderer.beginFrame();
 }
 
 export function draw_end() {
-    ctx.putImageData(renderer.render(), 0, 0);
+    renderer.endFrame();
     drawing_enable = 0;
 }
 
@@ -121,9 +178,9 @@ export function put_text(page: number, x: number, y: number, text: string, align
 
     let width = 0;
     let cur_x = 0;
-    let letter_array = [...text];
+    const letter_array = [...text];
 
-    for (let letter of letter_array) {
+    for (const letter of letter_array) {
         if (letter === ' ') {
             width += 5;
             continue;
@@ -148,11 +205,11 @@ export function put_text(page: number, x: number, y: number, text: string, align
             cur_x = Math.floor(x - width / 2);
             break;
         default:
-            cur_x = 0; /* this should cause error? -Chuck */
+            cur_x = 0;
             break;
     }
 
-    for (let letter of letter_array) {
+    for (const letter of letter_array) {
         if (letter === ' ') {
             cur_x += 5;
             continue;

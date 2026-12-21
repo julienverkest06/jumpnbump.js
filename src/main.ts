@@ -48,7 +48,11 @@ import {
     draw_begin,
     draw_end,
     fillpalette,
+    gfx_dispose,
     gfx_init,
+    gfx_register_gob_atlas,
+    gfx_set_collision_map,
+    gfx_set_scene_mode,
     put_text,
     register_background,
     register_mask,
@@ -294,15 +298,10 @@ async function game_loop() {
                 main_info.draw_page ^= 1;
                 main_info.view_page ^= 1;
 
-                draw_begin();
-
-                // Do we need this?
-                // if (flies_enabled)
-                // redraw_flies_background(main_info.draw_page);
+                draw_leftovers(main_info.draw_page);
+                draw_score();
+                draw_end();
             }
-            draw_leftovers(main_info.draw_page);
-            draw_score();
-            draw_end();
             update_count--;
         }
 
@@ -408,8 +407,9 @@ async function menu_loop(): Promise<number> {
         }
 
         read_pcx('level.pcx', pal);
-        register_background(new Uint8ClampedArray(400 * 256 * 4), pal);
-        register_mask(new Uint8ClampedArray(400 * 256 * 4), null);
+        gfx_set_scene_mode('scores');
+        register_background(new Uint8ClampedArray(400 * 256), pal);
+        register_mask(new Uint8ClampedArray(400 * 256), null);
 
         function draw_final_scores() {
             draw_begin();
@@ -650,7 +650,7 @@ function map_tile(pos_x: number, pos_y: number) {
     pos_x = pos_x >> 4;
     pos_y = pos_y >> 4;
 
-    if (pos_x < 0 || pos_x >= 17 || pos_y < 0 || pos_y >= 22) return BAN.VOID;
+    if (pos_x < 0 || pos_x >= 22 || pos_y < 0 || pos_y >= 17) return BAN.VOID;
 
     tile = GET_BAN_MAP_TILE(pos_y, pos_x);
     return tile;
@@ -1633,6 +1633,7 @@ async function init_level(_level: number, levelPal: Uint8ClampedArray): Promise<
 
     register_background(background_pic, levelPal);
     register_mask(mask_pic, levelPal);
+    gfx_set_scene_mode('game');
 
     for (c1 = 0; c1 < JNB_MAX_PLAYERS; c1++) {
         if (player[c1].enabled) {
@@ -1703,12 +1704,19 @@ function init_program(canvas: HTMLCanvasElement, datafile: ArrayBuffer, programP
     read_pcx('menu.pcx', programPal);
 
     // Load Gobs
-    register_gob(read_gob('rabbit.gob'));
-    register_gob(read_gob('objects.gob'));
-    register_gob(read_gob('font.gob'));
-    register_gob(read_gob('numbers.gob'));
+    const rabbitGob = read_gob('rabbit.gob');
+    const objectsGob = read_gob('objects.gob');
+    const fontGob = read_gob('font.gob');
+    const numbersGob = read_gob('numbers.gob');
+    register_gob(rabbitGob);
+    register_gob(objectsGob);
+    register_gob(fontGob);
+    register_gob(numbersGob);
+    gfx_register_gob_atlas([rabbitGob, objectsGob, fontGob, numbersGob]);
 
-    SET_BAN_MAP(read_level());
+    const levelMap = read_level();
+    SET_BAN_MAP(levelMap);
+    gfx_set_collision_map(levelMap);
 
     dj_init();
 
@@ -1756,4 +1764,5 @@ function deinit_program() {
     dj_stop();
     dj_deinit();
     deinit_controls_listener();
+    gfx_dispose();
 }
