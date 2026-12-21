@@ -1,4 +1,5 @@
 import type { Gob } from '../assets';
+import type { HdGraphicPack } from './hd-pack';
 
 export type VisualProfile = 'modern-hd' | 'retro-pixel' | 'crt';
 
@@ -6,6 +7,7 @@ export type SceneMode = 'menu' | 'game' | 'scores';
 
 export type VisualOptions = {
     profile: VisualProfile;
+    hdPack: boolean;
     waterShader: boolean;
     shadowsAndBloom: boolean;
     screenShake: boolean;
@@ -14,6 +16,7 @@ export type VisualOptions = {
 
 export const DEFAULT_VISUAL_OPTIONS: VisualOptions = {
     profile: 'modern-hd',
+    hdPack: true,
     waterShader: true,
     shadowsAndBloom: true,
     screenShake: true,
@@ -49,6 +52,8 @@ export interface GameRenderer {
     registerBackground(pixels: Uint8ClampedArray): void;
     registerMask(pixels: Uint8ClampedArray): void;
     registerGobAtlas(gobs: Gob[]): void;
+    setHdPack(pack: HdGraphicPack | null): void;
+    hasActiveHdPack(): boolean;
     setCollisionMap(banMap: number[][]): void;
     setSceneMode(mode: SceneMode): void;
     beginFrame(): void;

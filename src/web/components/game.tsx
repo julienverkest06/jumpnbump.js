@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Engine } from '../../engine';
 import type { GameState, OptionalGameOptions } from '../../engine';
+import { gfx_set_hd_pack } from '../../sdl/gfx';
+import { GLASS_REMASTER_BASE_URL, loadHdGraphicPack } from '../../sdl/hd-pack';
 
 const BASE_LEVEL_URL = '/levels';
 
@@ -20,15 +22,26 @@ export default function Game({
 
     useEffect(() => {
         if (gameOptions.dat) {
+            gfx_set_hd_pack(null);
             setDatFile(gameOptions.dat);
             return;
         }
 
-        fetch(`${BASE_LEVEL_URL}/${datFileName}`)
-            .then((res) => res.arrayBuffer())
-            .then((dat) => {
+        let cancelled = false;
+        const isOriginalLevel = datFileName === 'jumpbump.dat';
+        const hdPackPromise = isOriginalLevel ? loadHdGraphicPack(GLASS_REMASTER_BASE_URL) : Promise.resolve(null);
+
+        Promise.all([fetch(`${BASE_LEVEL_URL}/${datFileName}`).then((res) => res.arrayBuffer()), hdPackPromise]).then(
+            ([dat, hdPack]) => {
+                if (cancelled) return;
+                gfx_set_hd_pack(hdPack);
                 setDatFile(dat);
-            });
+            }
+        );
+
+        return () => {
+            cancelled = true;
+        };
     }, [datFileName, gameOptions]);
 
     useEffect(() => {

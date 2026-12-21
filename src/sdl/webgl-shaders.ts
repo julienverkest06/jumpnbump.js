@@ -161,6 +161,114 @@ void main() {
 }
 `;
 
+export const HD_BG_MASK_FRAGMENT_SHADER = `#version 300 es
+precision highp float;
+
+uniform sampler2D u_hdTex;     // 1600x1024 32-bit RGBA HD background or foreground mask
+uniform sampler2D u_banMap;    // 22x17 R8 collision map (2 = WATER, 3 = ICE, 4 = SPRING)
+uniform float u_time;
+uniform float u_fadeFactor;    // 0..1 synced with palette fade-in/fade-out
+uniform int u_isMaskPass;      // 0 = background pass, 1 = translucent foreground mask pass
+uniform int u_waterEnabled;
+uniform int u_glassFxEnabled;
+uniform int u_bloodMode;       // 1 when bloodisthickerthanwater cheat is active
+uniform int u_sceneMode;       // 0 = menu, 1 = game, 2 = scores
+
+in vec2 v_uv;
+out vec4 fragColor;
+
+int sampleBanTile(vec2 px) {
+    if (u_sceneMode != 1 || px.x < 0.0 || px.x >= 352.0 || px.y < 0.0 || px.y >= 256.0) {
+        return 0;
+    }
+    ivec2 tile = ivec2(int(px.x) >> 4, int(px.y) >> 4);
+    return int(floor(texelFetch(u_banMap, tile, 0).r * 255.0 + 0.5));
+}
+
+void main() {
+    vec2 px = v_uv * vec2(400.0, 256.0);
+    int tile = sampleBanTile(px);
+    vec2 uv = v_uv;
+
+    // Liquid glass water refraction on BAN.WATER tiles (playfield x < 352 only)
+    if (tile == 2 && u_waterEnabled == 1) {
+        float waveX = sin(px.y * 0.42 + u_time * 4.0 + px.x * 0.09) * 0.0022;
+        float waveY = cos(px.x * 0.30 - u_time * 3.1 + px.y * 0.12) * 0.0014;
+        uv.x = clamp(uv.x + waveX, 0.0, 351.0 / 400.0);
+        uv.y = clamp(uv.y + waveY, 0.0, 1.0);
+    }
+
+    vec4 tex = texture(u_hdTex, uv);
+    if (u_isMaskPass == 1 && tex.a <= 0.01) {
+        discard;
+    }
+
+    vec3 col = tex.rgb;
+
+    // Water liquid glass caustics & bloodisthickerthanwater crimson liquid tint
+    if (tile == 2 && u_waterEnabled == 1) {
+        float caustic = 0.07 * sin(px.x * 0.28 - u_time * 3.6 + cos(px.y * 0.34 + u_time * 2.2));
+        if (u_bloodMode == 1) {
+            float luma = dot(col, vec3(0.299, 0.587, 0.114));
+            col = mix(col, vec3(min(1.0, luma * 1.45 + 0.18), luma * 0.12, luma * 0.14), 0.78);
+            col += vec3(caustic * 1.1, caustic * 0.25, caustic * 0.25);
+        } else {
+            col += vec3(caustic * 0.55, caustic * 0.90, caustic * 1.15);
+        }
+    }
+
+    // Real-time frosted crystal Fresnel & sweeping specular sheen on BAN.ICE cubes
+    if (tile == 3 && u_glassFxEnabled == 1 && u_isMaskPass == 0) {
+        vec2 local = fract(px / 16.0);
+        float edgeDist = min(min(local.x, 1.0 - local.x), min(local.y, 1.0 - local.y));
+        float fresnel = smoothstep(0.18, 0.0, edgeDist);
+        float glintPhase = fract(u_time * 0.22 + (px.x + px.y) * 0.003);
+        float diag = abs((local.x + local.y) * 0.5 - glintPhase * 2.4 + 0.6);
+        float glint = smoothstep(0.14, 0.0, diag) * 0.22;
+        col += vec3(0.75, 0.93, 1.0) * (fresnel * 0.24 + glint);
+    }
+
+    // Real-time glassmorphism sheen on the 4 right-side HUD score cards (x >= 352)
+    if (u_sceneMode == 1 && px.x >= 352.0 && u_glassFxEnabled == 1 && u_isMaskPass == 0) {
+        vec2 cardUv = vec2((px.x - 352.0) / 48.0, fract(px.y / 64.0));
+        float cardEdge = min(min(cardUv.x, 1.0 - cardUv.x), min(cardUv.y, 1.0 - cardUv.y));
+        float rim = smoothstep(0.08, 0.0, cardEdge) * 0.14;
+        float topSheen = smoothstep(0.28, 0.0, cardUv.y) * 0.06;
+        float sweep = smoothstep(0.16, 0.0, abs(cardUv.x + cardUv.y * 0.6 - fract(u_time * 0.11) * 3.0 + 0.8)) * 0.10;
+        col += vec3(0.88, 0.96, 1.0) * (rim + topSheen + sweep);
+    }
+
+    col = clamp(col, 0.0, 1.0) * u_fadeFactor;
+    fragColor = vec4(col, tex.a);
+}
+`;
+
+export const HD_SPRITE_INSTANCED_FRAGMENT_SHADER = `#version 300 es
+precision highp float;
+
+uniform sampler2D u_hdAtlas;   // 32-bit RGBA HD sprite sheet
+uniform float u_fadeFactor;
+uniform int u_shadowPass;
+
+in vec2 v_uv;
+in float v_opaqueZero;
+in float v_solidColor;
+
+out vec4 fragColor;
+
+void main() {
+    vec4 tex = texture(u_hdAtlas, v_uv);
+    if (tex.a <= 0.02) {
+        discard;
+    }
+    if (u_shadowPass == 1) {
+        fragColor = vec4(0.02, 0.04, 0.08, tex.a * 0.34);
+        return;
+    }
+    fragColor = vec4(tex.rgb * u_fadeFactor, tex.a);
+}
+`;
+
 export const POSTPROCESS_VERTEX_SHADER = `#version 300 es
 precision highp float;
 
@@ -192,11 +300,12 @@ void main() {
 export const POSTPROCESS_FRAGMENT_SHADER = `#version 300 es
 precision highp float;
 
-uniform sampler2D u_scene;      // 400x256 resolved RGBA8 FBO
-uniform vec2 u_sourceSize;      // (400.0, 256.0)
+uniform sampler2D u_scene;      // 400x256 (classic) or 1600x1024 (HD Pack) resolved RGBA8 FBO
+uniform vec2 u_sourceSize;      // (400.0, 256.0) or (1600.0, 1024.0)
 uniform vec2 u_outputSize;      // HiDPI canvas pixel size
 uniform int u_profile;          // 0 = modern-hd, 1 = retro-pixel, 2 = crt
 uniform int u_bloomEnabled;     // 1 = subtle bloom + vignette
+uniform int u_isHdScene;        // 1 when FBO is already native 4x HD Liquid Glass
 uniform vec2 u_shakeOffset;     // normalized UV shake offset
 
 in vec2 v_uv;
@@ -322,7 +431,9 @@ void main() {
         return;
     }
 
-    vec3 color = (u_profile == 0) ? sampleModernHD(uv) : sampleSharpBilinear(uv);
+    vec3 color = (u_isHdScene == 1)
+        ? texture(u_scene, uv).rgb
+        : ((u_profile == 0) ? sampleModernHD(uv) : sampleSharpBilinear(uv));
 
     if (u_bloomEnabled == 1 && u_profile == 0) {
         color += computeSubtleBloom(uv);

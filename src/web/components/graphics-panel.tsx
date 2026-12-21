@@ -34,6 +34,18 @@ export function GraphicsAndAudioPanel({ compact = false }: { compact?: boolean }
                 <input
                     type="checkbox"
                     className="w-4 h-4"
+                    checked={visual.hdPack}
+                    onChange={(e: JSX.TargetedEvent<HTMLInputElement>) =>
+                        updateVisual({ hdPack: e.currentTarget.checked })
+                    }
+                />
+                <span className={`${textClass} font-bold`}>{t.hdPackLiquidGlass}</span>
+            </label>
+
+            <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                    type="checkbox"
+                    className="w-4 h-4"
                     checked={visual.waterShader}
                     onChange={(e: JSX.TargetedEvent<HTMLInputElement>) =>
                         updateVisual({ waterShader: e.currentTarget.checked })

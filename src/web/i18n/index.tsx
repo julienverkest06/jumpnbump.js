@@ -28,6 +28,7 @@ export type Translations = {
     profileModernHd: string;
     profileRetroPixel: string;
     profileCrt: string;
+    hdPackLiquidGlass: string;
     fxWater: string;
     fxShadowsBloom: string;
     fxScreenShake: string;
@@ -69,6 +70,7 @@ const DICTIONARIES: Record<Locale, Translations> = {
         profileModernHd: 'Moderne HD (WebGL2)',
         profileRetroPixel: 'Rétro Pixel-Perfect (1998)',
         profileCrt: 'CRT Rétro (Scanlines)',
+        hdPackLiquidGlass: 'Pack HD Liquid Glass (niveau original)',
         fxWater: 'Eau animée (shader GPU)',
         fxShadowsBloom: 'Ombres portées & Bloom',
         fxScreenShake: 'Tremblement d’impact',
@@ -108,6 +110,7 @@ const DICTIONARIES: Record<Locale, Translations> = {
         profileModernHd: 'Modern HD (WebGL2)',
         profileRetroPixel: 'Retro Pixel-Perfect (1998)',
         profileCrt: 'CRT Retro (Scanlines)',
+        hdPackLiquidGlass: 'Liquid Glass HD Pack (default level)',
         fxWater: 'Animated Water Shader',
         fxShadowsBloom: 'Drop Shadows & Bloom',
         fxScreenShake: 'Impact Screen-Shake',

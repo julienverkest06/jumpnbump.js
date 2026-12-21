@@ -1,6 +1,7 @@
 import { assert } from '../c';
 import { get_gob, type Gob } from '../assets';
 import { PALETTE_256_SIZE, SCREEN_HEIGHT, SCREEN_WIDTH } from '../constants';
+import type { HdGraphicPack } from './hd-pack';
 import { PalettedRenderer } from './paletted-renderer';
 import { createGameRenderer } from './webgl-renderer';
 import {
@@ -19,6 +20,7 @@ type RendererFactory = (canvas: HTMLCanvasElement, options: VisualOptions) => Ga
 
 let renderer: GameRenderer = new PalettedRenderer(SCREEN_WIDTH, SCREEN_HEIGHT);
 let currentVisualOptions: VisualOptions = { ...DEFAULT_VISUAL_OPTIONS };
+let currentHdPack: HdGraphicPack | null = null;
 let rendererFactory: RendererFactory | null = null;
 
 export function set_renderer_factory(factory: RendererFactory | null) {
@@ -54,6 +56,15 @@ export function gfx_trigger_screen_shake(intensity: number) {
     renderer.triggerScreenShake(intensity);
 }
 
+export function gfx_set_hd_pack(pack: HdGraphicPack | null) {
+    currentHdPack = pack;
+    renderer.setHdPack(pack);
+}
+
+export function gfx_get_hd_pack(): HdGraphicPack | null {
+    return currentHdPack;
+}
+
 export function gfx_init(canvas: HTMLCanvasElement) {
     renderer.dispose();
     if (rendererFactory) {
@@ -61,6 +72,7 @@ export function gfx_init(canvas: HTMLCanvasElement) {
     } else {
         renderer = createGameRenderer(canvas, currentVisualOptions);
     }
+    renderer.setHdPack(currentHdPack);
 }
 
 export function gfx_dispose() {

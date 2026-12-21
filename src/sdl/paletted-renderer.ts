@@ -1,4 +1,5 @@
 import type { Gob } from '../assets';
+import type { HdGraphicPack } from './hd-pack';
 import {
     DEFAULT_VISUAL_OPTIONS,
     type GameRenderer,
@@ -98,6 +99,14 @@ export class PalettedRenderer implements GameRenderer {
 
     registerGobAtlas(_gobs: Gob[]): void {
         // Canvas 2D reads directly from sprite payloads
+    }
+
+    setHdPack(_pack: HdGraphicPack | null): void {
+        // HD 32-bit Liquid Glass packs are rendered by WebGLRenderer
+    }
+
+    hasActiveHdPack(): boolean {
+        return false;
     }
 
     setCollisionMap(_banMap: number[][]): void {
