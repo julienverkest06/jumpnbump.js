@@ -3,5 +3,6 @@
     "name": "Nature & Liquid Glass HD",
     "scale": 4,
     "levelBg": "level-bg.png",
+    "levelMask": "level-mask.png",
     "sprites": {}
 }
