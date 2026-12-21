@@ -21,7 +21,7 @@ const MAPPINGS: ControlMapping[] = [
     { id: 'mouse', name: 'Mouse (Left Click, Middle Button, Right Click)', type: 'mouse', mappings: [0, 2, 1] },
 ];
 
-const isFirefox = typeof navigator !== 'undefined' && navigator.userAgent.includes('Firefox');
+const isFirefox = typeof navigator !== 'undefined' && (navigator.userAgent?.includes('Firefox') ?? false);
 
 const KNOWN_GAMEPAD_DEFAULTS: Array<{ pattern: string; defaults: { chrome?: string[]; firefox?: string[] } }> = [
     {
