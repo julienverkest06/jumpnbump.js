@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { useI18n } from './i18n';
-import { REPO_URL } from './site-config';
+import { REPO_URL, withBase } from './site-config';
 
 function ParallaxLogo() {
     const parallaxLayerRef = useRef<HTMLDivElement>(null);
@@ -91,7 +91,7 @@ export function Layout({
                             <ul className="flex flex-row flex-wrap justify-center gap-2 mb-4 md:flex-col md:gap-0.5 list-none p-0 m-0">
                                 <li>
                                     <a
-                                        href="/"
+                                        href={withBase('/')}
                                         className="bg-brainchild-primary hover:bg-brainchild-primary-hover border-1 text-black text-md md:text-sm text-center md:text-right font-bold px-3 py-1 md:px-2 md:py-0 flex-grow-0 w-auto md:w-25 cursor-pointer block uppercase"
                                     >
                                         {t.navPlay}
@@ -99,7 +99,7 @@ export function Layout({
                                 </li>
                                 <li>
                                     <a
-                                        href="/levels"
+                                        href={withBase('/levels')}
                                         className="bg-brainchild-primary hover:bg-brainchild-primary-hover border-1 text-black text-md md:text-sm text-center md:text-right font-bold px-3 py-1 md:px-2 md:py-0 flex-grow-0 w-auto md:w-25 cursor-pointer block uppercase"
                                     >
                                         {t.navLevels}
@@ -107,7 +107,7 @@ export function Layout({
                                 </li>
                                 <li>
                                     <a
-                                        href="/editor"
+                                        href={withBase('/editor')}
                                         className="bg-brainchild-primary hover:bg-brainchild-primary-hover border-1 text-black text-md md:text-sm text-center md:text-right font-bold px-3 py-1 md:px-2 md:py-0 flex-grow-0 w-auto md:w-25 cursor-pointer block uppercase"
                                     >
                                         {t.navEditor}
@@ -115,7 +115,7 @@ export function Layout({
                                 </li>
                                 <li>
                                     <a
-                                        href="/about"
+                                        href={withBase('/about')}
                                         className="bg-brainchild-primary hover:bg-brainchild-primary-hover border-1 text-black text-md md:text-sm text-center md:text-right font-bold px-3 py-1 md:px-2 md:py-0 flex-grow-0 w-auto md:w-25 cursor-pointer block uppercase"
                                     >
                                         {t.navAbout}
@@ -133,7 +133,7 @@ export function Layout({
                         </nav>
                         <div className="hidden md:block absolute top-34 -left-19 pointer-events-none">
                             <img
-                                src="/sidebar.gif"
+                                src={withBase('/sidebar.gif')}
                                 alt="sidebar gif animation"
                                 className="[width:100px]"
                                 loading="lazy"

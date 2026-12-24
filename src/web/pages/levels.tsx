@@ -6,6 +6,7 @@ import { useLocation, useRoute } from 'preact-iso';
 import levelData from '../levels.json';
 import debounce from 'debounce';
 import { PageMeta, usePageMeta } from '../hooks/page-meta';
+import { SITE_URL, withBase } from '../site-config';
 
 const levelsPageMeta: PageMeta = {
     title: "Jump 'n Bump Custom Levels - Download Fan-Made Levels",
@@ -20,13 +21,13 @@ const levelsPageMeta: PageMeta = {
         'retro game levels',
         'multiplayer game levels',
     ],
-    ogImage: 'https://jumpnbump.net/levels-og.jpg',
+    ogImage: `${SITE_URL}/levels-og.jpg`,
     ogDescription:
         "Discover and download over 200 custom fan-made levels for the classic multiplayer game Jump 'n Bump. Browse by page or search by creator.",
     ogTitle: "Jump 'n Bump Level Library - Fan-Made Custom Levels",
     ogType: 'website',
-    ogUrl: 'https://jumpnbump.net/levels',
-    canonical: 'https://jumpnbump.net/levels',
+    ogUrl: `${SITE_URL}/levels`,
+    canonical: `${SITE_URL}/levels`,
     structuredData: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -35,7 +36,7 @@ const levelsPageMeta: PageMeta = {
                 name: "Jump 'n Bump Custom Levels",
                 description: "Browse and download over 200 custom fan-made levels for the classic game Jump 'n Bump",
                 numberOfItems: 256,
-                url: 'https://jumpnbump.net/levels',
+                url: `${SITE_URL}/levels`,
                 author: {
                     '@type': 'Person',
                     name: 'Jamie Sinclair',
@@ -44,8 +45,8 @@ const levelsPageMeta: PageMeta = {
             {
                 '@type': 'BreadcrumbList',
                 itemListElement: [
-                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://jumpnbump.net/' },
-                    { '@type': 'ListItem', position: 2, name: 'Levels', item: 'https://jumpnbump.net/levels' },
+                    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+                    { '@type': 'ListItem', position: 2, name: 'Levels', item: `${SITE_URL}/levels` },
                 ],
             },
         ],
@@ -92,7 +93,7 @@ export default function Levels() {
     const onPageSelect = (e: JSX.TargetedEvent<HTMLSelectElement>) => {
         const selectedPage = Number(e.currentTarget.value);
         if (Number.isInteger(selectedPage) && selectedPage > 0 && selectedPage <= numberOfPages) {
-            route(`/levels/${selectedPage}`);
+            route(withBase(`/levels/${selectedPage}`));
         }
     };
 
@@ -104,15 +105,15 @@ export default function Levels() {
 
     useEffect(() => {
         if (parsedPage < 1) {
-            route(`/levels/1${searchQuery ? `?search=${searchQuery}` : ''}`, true);
+            route(withBase(`/levels/1${searchQuery ? `?search=${searchQuery}` : ''}`), true);
         } else if (parsedPage > numberOfPages) {
-            route(`/levels/${numberOfPages}${searchQuery ? `?search=${searchQuery}` : ''}`, true);
+            route(withBase(`/levels/${numberOfPages}${searchQuery ? `?search=${searchQuery}` : ''}`), true);
         }
     }, [parsedPage, numberOfPages, searchQuery, route]);
 
     const onSearchQueryInput = (e: JSX.TargetedEvent<HTMLInputElement>) => {
         const newSearchQuery = e.currentTarget.value;
-        route(`/levels/1${newSearchQuery ? `?search=${newSearchQuery}` : ''}`);
+        route(withBase(`/levels/1${newSearchQuery ? `?search=${newSearchQuery}` : ''}`));
     };
 
     return (
@@ -163,7 +164,7 @@ export default function Levels() {
                         <div key={level.datFile} className="flex flex-col md:flex-row gap-4">
                             <div className="w-full md:w-[40%]">
                                 <img
-                                    src={`/levels/${level.imageUrl}`}
+                                    src={withBase(`/levels/${level.imageUrl}`)}
                                     alt={level.name}
                                     loading="lazy"
                                     className="w-full max-w-50 h-auto"
@@ -190,7 +191,7 @@ export default function Levels() {
                                     </li>
                                 </ul>
                                 <a
-                                    href={`/levels/${level.datFile}`}
+                                    href={withBase(`/levels/${level.datFile}`)}
                                     className="text-brainchild-secondary text-sm md:text-xs font-bold mt-1"
                                     download={level.datFile}
                                     target="_blank"
@@ -205,7 +206,7 @@ export default function Levels() {
                     <div className="w-1/3">
                         {currentPage > 1 && (
                             <a
-                                href={`/levels/${currentPage - 1}`}
+                                href={withBase(`/levels/${currentPage - 1}`)}
                                 className="text-brainchild-secondary text-sm md:text-xs font-bold"
                             >
                                 Previous Page
@@ -220,7 +221,7 @@ export default function Levels() {
                     <div className="w-1/3 text-right">
                         {currentPage < numberOfPages && (
                             <a
-                                href={`/levels/${currentPage + 1}`}
+                                href={withBase(`/levels/${currentPage + 1}`)}
                                 className="text-brainchild-secondary text-sm md:text-xs font-bold"
                             >
                                 Next Page

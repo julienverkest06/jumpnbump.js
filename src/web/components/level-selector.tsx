@@ -3,8 +3,9 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { RECOMMENDED_LEVELS } from '../constants';
 import { LevelItem } from './level-item';
 import levels from '../levels.json';
+import { withBase } from '../site-config';
 
-const IMAGE_BASE_URL = '/levels/';
+const IMAGE_BASE_URL = `${withBase('/levels')}/`;
 
 const recommendedLevels = levels.filter((level) => RECOMMENDED_LEVELS.includes(level.datFile));
 

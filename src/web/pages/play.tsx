@@ -14,6 +14,7 @@ import { Controls } from '../components/controls';
 import { DEFAULT_CONTROLS } from '../../constants';
 import type { GameInputDevice } from '../../inputs';
 import levels from '../levels.json';
+import { SITE_URL, withBase } from '../site-config';
 
 const DEBUG_GAMEPAD = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('debug');
 const GamepadDebug: (() => JSX.Element) | null = DEBUG_GAMEPAD
@@ -38,19 +39,19 @@ const playPageMeta: PageMeta = {
         'gamepad support',
         'controller support',
     ],
-    ogImage: 'https://jumpnbump.net/jump-og.jpg',
+    ogImage: `${SITE_URL}/jump-og.jpg`,
     ogDescription:
         "Play Jump 'n Bump in your browser with keyboard or gamepad! Gather friends and choose from over 200 levels. Full controller support.",
     ogTitle: "Play Jump 'n Bump Online - Free Browser Game",
     ogType: 'website',
-    ogUrl: 'https://jumpnbump.net/',
-    canonical: 'https://jumpnbump.net/',
+    ogUrl: `${SITE_URL}/`,
+    canonical: `${SITE_URL}/`,
     structuredData: {
         '@context': 'https://schema.org',
         '@graph': [
             {
                 '@type': 'VideoGame',
-                url: 'https://jumpnbump.net/',
+                url: `${SITE_URL}/`,
                 name: "Jump 'n Bump",
                 description:
                     "A classic multiplayer game where cute bunnies jump on each other's heads. Play in your browser with keyboard or gamepad controller support.",
@@ -100,14 +101,14 @@ const playPageMeta: PageMeta = {
             },
             {
                 '@type': 'BreadcrumbList',
-                itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Play', item: 'https://jumpnbump.net/' }],
+                itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Play', item: `${SITE_URL}/` }],
             },
         ],
     },
 };
 
 function LevelPreview({ level }: { level: Level }) {
-    const imgSrc = level.imageUrl.startsWith('/') ? level.imageUrl : `/levels/${level.imageUrl}`;
+    const imgSrc = level.imageUrl.startsWith('/') ? withBase(level.imageUrl) : withBase(`/levels/${level.imageUrl}`);
     return (
         <div>
             <div className="relative aspect-[400/256] bg-gray-200">
@@ -256,7 +257,7 @@ export default function Play() {
                     <p className="text-sm md:text-xs pt-3">
                         Play <span className="italic">Jump 'n Bump</span> right here in your web browser! This is a
                         loving port of the{' '}
-                        <a className="text-brainchild-secondary font-bold" href="/about">
+                        <a className="text-brainchild-secondary font-bold" href={withBase('/about')}>
                             original 1998 game by Brainchild Design
                         </a>
                         . Gather your friends around the keyboard or gamepad and let the lagomorphic playful violence
@@ -269,7 +270,7 @@ export default function Play() {
                     <p className="text-sm md:text-xs pt-3">
                         You can also choose to play with no music, sound effects, or gore. Don’t forget to discover the
                         hidden&nbsp;
-                        <a className="text-brainchild-secondary font-bold" href="/secrets">
+                        <a className="text-brainchild-secondary font-bold" href={withBase('/secrets')}>
                             secrets
                         </a>
                         .

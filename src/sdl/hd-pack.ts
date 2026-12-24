@@ -45,7 +45,9 @@ export type HdPackManifest = {
     >;
 };
 
-export const GLASS_REMASTER_BASE_URL = '/hd-packs/glass-remaster';
+const rawBase = (import.meta.env?.BASE_URL as string | undefined) || '/';
+const normalizedBase = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+export const GLASS_REMASTER_BASE_URL = `${normalizedBase}hd-packs/glass-remaster`;
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
     if (typeof window === 'undefined' || typeof Image === 'undefined') {

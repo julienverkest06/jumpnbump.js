@@ -1,17 +1,18 @@
 import { Card } from '../components/card';
 import { Layout } from '../layout';
 import { PageMeta, usePageMeta } from '../hooks/page-meta';
+import { SITE_URL, withBase } from '../site-config';
 
 const secretsPageMeta: PageMeta = {
     title: "Jump 'n Bump Secrets",
     description: "Shush. Don't tell anyone, but there are some hidden secrets in the Jump 'n Bump Video Game.",
     keywords: ["Jump 'n Bump", 'secrets', 'hidden', ' Easter eggs'],
     robots: 'noindex, nofollow',
-    ogImage: 'https://jumpnbump.net/jump-og.jpg',
+    ogImage: `${SITE_URL}/jump-og.jpg`,
     ogDescription: "Shush. Don't tell anyone, but there are some hidden secrets in the Jump 'n Bump Video Game.",
     ogTitle: "Jump 'n Bump Secrets",
     ogType: 'website',
-    ogUrl: 'https://jumpnbump.net/secrets',
+    ogUrl: `${SITE_URL}/secrets`,
 };
 
 export default function About() {
@@ -30,7 +31,7 @@ export default function About() {
                 <p className="font-bold">bunniesinspace</p>
                 <p className="font-bold">bloodisthickerthanwater</p>
                 <p className="mt-3">
-                    <a href="/" className="text-brainchild-secondary font-bold">
+                    <a href={withBase('/')} className="text-brainchild-secondary font-bold">
                         Back
                     </a>
                 </p>

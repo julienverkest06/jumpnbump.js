@@ -1,7 +1,7 @@
 import { hydrate, lazy, prerender as ssr, LocationProvider, ErrorBoundary, Router, Route } from 'preact-iso';
 import type { PageMeta } from './hooks/page-meta';
 import { I18nProvider } from './i18n';
-import { SITE_URL } from './site-config';
+import { BASE_PATH, SITE_URL, stripBase, withBase } from './site-config';
 
 import './app.css';
 
@@ -15,14 +15,14 @@ const NotFound = () => <div>404 - Not Found</div>;
 function App() {
     return (
         <I18nProvider>
-            <LocationProvider>
+            <LocationProvider scope={BASE_PATH || undefined}>
                 <ErrorBoundary>
                     <Router>
-                        <Route path="/" component={Play} />
-                        <Route path="/levels/:page?" component={Levels} />
-                        <Route path="/editor" component={Editor} />
-                        <Route path="/about" component={About} />
-                        <Route path="/secrets" component={Secrets} />
+                        <Route path={withBase('/')} component={Play} />
+                        <Route path={withBase('/levels/:page?')} component={Levels} />
+                        <Route path={withBase('/editor')} component={Editor} />
+                        <Route path={withBase('/about')} component={About} />
+                        <Route path={withBase('/secrets')} component={Secrets} />
                         <Route default component={NotFound} />
                     </Router>
                 </ErrorBoundary>
@@ -39,7 +39,7 @@ if (typeof window !== 'undefined') {
 
     if ('serviceWorker' in navigator && import.meta.env.PROD) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('/sw.js').catch(() => {});
+            navigator.serviceWorker.register(withBase('/sw.js')).catch(() => {});
         });
     }
 }
@@ -87,12 +87,23 @@ function getHeadElements(meta: Partial<PageMeta>) {
     ];
 }
 
-export async function prerender() {
+export async function prerender(data?: { url?: string }) {
+    if (BASE_PATH) {
+        const routeUrl = data?.url ?? globalThis.location?.pathname ?? '/';
+        const scopedPath = routeUrl.startsWith(BASE_PATH) ? routeUrl : withBase(routeUrl);
+        globalThis.location.pathname = scopedPath;
+    }
+
     const { html, links } = await ssr(<App />);
+    const normalizedLinks = new Set<string>();
+    for (const link of links ?? []) {
+        if (/\.dat($|[?#])/i.test(link)) continue;
+        normalizedLinks.add(stripBase(link));
+    }
 
     return {
         html,
-        links,
+        links: normalizedLinks,
         head: {
             title: globalThis.title,
             elements: getHeadElements(globalThis.pageMeta || {}),

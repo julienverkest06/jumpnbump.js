@@ -1,5 +1,5 @@
-const CACHE_NAME = 'jumpnbump-v4';
-const CORE_ASSETS = ['/', '/manifest.webmanifest', '/jumpbump.dat'];
+const CACHE_NAME = 'jumpnbump-v5';
+const CORE_ASSETS = ['./', './manifest.webmanifest', './jumpbump.dat'];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
@@ -27,7 +27,11 @@ self.addEventListener('fetch', (event) => {
         caches.match(event.request).then((cached) => {
             const networkFetch = fetch(event.request)
                 .then((response) => {
-                    if (response && response.ok && (url.pathname.endsWith('.dat') || url.pathname.startsWith('/assets/'))) {
+                    if (
+                        response &&
+                        response.ok &&
+                        (url.pathname.endsWith('.dat') || url.pathname.includes('/assets/'))
+                    ) {
                         const clone = response.clone();
                         caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
                     }

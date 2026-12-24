@@ -3,8 +3,9 @@ import { Engine } from '../../engine';
 import type { GameState, OptionalGameOptions } from '../../engine';
 import { gfx_set_hd_pack } from '../../sdl/gfx';
 import { GLASS_REMASTER_BASE_URL, loadHdGraphicPack } from '../../sdl/hd-pack';
+import { withBase } from '../site-config';
 
-const BASE_LEVEL_URL = '/levels';
+const BASE_LEVEL_URL = withBase('/levels');
 
 export default function Game({
     datFileName,

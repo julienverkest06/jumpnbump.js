@@ -5,7 +5,7 @@ import { buildDatArchive, parseDatArchive, type DatArchive } from '../../engine/
 import { Card } from '../components/card';
 import { usePageMeta, type PageMeta } from '../hooks/page-meta';
 import { Layout } from '../layout';
-import { SITE_URL } from '../site-config';
+import { SITE_URL, withBase } from '../site-config';
 
 const editorMeta: PageMeta = {
     title: "Éditeur & Inspecteur de niveaux .dat — Jump 'n Bump JS",
@@ -59,11 +59,11 @@ export default function Editor() {
 
     const onLoadOriginal = async () => {
         try {
-            const res = await fetch('/jumpbump.dat');
+            const res = await fetch(withBase('/jumpbump.dat'));
             const buf = await res.arrayBuffer();
             loadBuffer('jumpbump-edited.dat', buf);
         } catch {
-            setStatus('Impossible de charger /jumpbump.dat.');
+            setStatus('Impossible de charger jumpbump.dat.');
         }
     };
 

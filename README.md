@@ -7,9 +7,9 @@
 
 ![Capture d'écran de Jump 'n Bump JS avec le pack HD Liquid Glass (WebGL2)](./docs/images/screenshot-liquid-glass.png "Jump 'n Bump JS — Rendu WebGL2 & Pack HD Liquid Glass")
 
-> **Dépôt GitHub : <https://github.com/julienverkest06/jumpnbump.js>** 🐰✨
+> **Jouer en ligne (remaster WebGL2 & Liquid Glass HD) : <https://julienverkest06.github.io/jumpnbump.js/>** 🐰✨
 >
-> **Version originale Web (upstream) : <https://jumpnbump.net/>** · **Histoire du jeu : [Jump 'n Bump sur Wikipédia](https://fr.wikipedia.org/wiki/Jump_%27n_Bump)**
+> **Dépôt GitHub : <https://github.com/julienverkest06/jumpnbump.js>** · **Version originale (upstream) : <https://jumpnbump.net/>** · **[Jump 'n Bump sur Wikipédia](https://fr.wikipedia.org/wiki/Jump_%27n_Bump)**
 
 Portage Web modernisé et remasterisé du jeu multijoueur local culte **Jump 'n Bump** ! Jusqu'à **4 joueurs** (humains ou bots IA) incarnent des lapins (**Dott**, **Jiffy**, **Fizz** et **Mijji**) et s'affrontent sur un même écran en se sautant sur la tête dans **256 niveaux** jouables au clavier, à la souris, à la manette ou au tactile.
 
